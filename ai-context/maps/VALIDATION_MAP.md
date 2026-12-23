@@ -15,11 +15,12 @@ related: [AICK-PLAN-CURRENT, AICK-POLICY-BUDGET]
 
 ```powershell
 npm test
-node tools/context/sync.mjs
-node tools/context/index.mjs --check
-node tools/context/check.mjs --strict
-node tools/context/check.mjs --root examples/tier1-minimal --strict --no-git
-node tools/context/check.mjs --root examples/software-repo --strict --no-git
+node bin/aicontext.mjs sync
+node bin/aicontext.mjs index --check
+node bin/aicontext.mjs check --strict
+node bin/aicontext.mjs doctor --strict
+node bin/aicontext.mjs check --root examples/tier1-minimal --strict --no-git
+node bin/aicontext.mjs check --root examples/software-repo --strict --no-git
 git diff --check
 ```
 

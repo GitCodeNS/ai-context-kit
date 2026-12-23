@@ -2,10 +2,10 @@
 context_version: 2
 id: AICK-DOMAIN-WRITING
 type: domain
-status: active
-authority: canonical
+status: archived
+authority: reference
 visibility: public
-updated: 2026-08-12
+updated: 2026-12-23
 related: [AICK-SPEC-PROTOCOL]
 ---
 

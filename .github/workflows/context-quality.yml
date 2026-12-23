@@ -21,3 +21,4 @@ jobs:
       - run: npm test
       - run: npm run context:index:check
       - run: npm run context:check
+      - run: npm run context:doctor

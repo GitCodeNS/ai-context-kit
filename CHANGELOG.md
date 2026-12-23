@@ -2,6 +2,15 @@
 
 All notable changes to AIContextKit are documented here.
 
+## 0.4.0 - 2026-12-23
+
+- Added **Semantic Anti-Rot Doctor** (`tools/context/doctor.mjs`, `npm run context:doctor`): checks hot context docs (`AGENTS.md`, nested `**/AGENTS.md`, `STATE.md`, `AI_CONTEXT.md`, `plans/active/*.md`) for dead `npm run <script>` commands, missing `node <script>` targets, and stale/renamed inline repository paths.
+- Added **Monorepo nested `AGENTS.md` support** inside `tools/context/lib/checks.mjs` (60/80 lines in Tier 1; 2 KiB/3 KiB in Tier 2) and wired `doctor` findings as warnings (strict-enforced).
+- Added **Unified CLI (`bin/aicontext.mjs` / `aick`)** and removed `"private": true` in `package.json` for zero-install `npx` execution.
+- Added **Selective Peer Learning Radar** (`tools/context/radar.mjs`, `tools/context/radar-sources.json`, `skills/ai-context-radar/SKILL.md`, `docs/PEER_LEARNING.md`, `.github/workflows/peer-radar.yml`): tracks watchlist and new GitHub repos with `seen.json` deduplication, sanitizes untrusted READMEs against prompt injection, and enforces a 4-criteria human-gated evolution loop.
+- Focused active `domains/` on **AI Coding Agents & Technical Research**: archived 6 unmaintained vertical domains (`business-product`, `education-tutoring`, `legal-compliance`, `medical-health`, `personal-knowledge`, `writing-creative`) under `ai-context/archive/domains/`.
+- Updated `README.md` with a clear positioning comparison matrix (`Raw` vs `Memory Bank` vs `Spec-Driven` vs `Runtime Memory` vs `AIContextKit`).
+
 ## 0.3.0 - 2026-12-23
 
 - Upgraded the specification to **Context Protocol v3** with a **two-tier architecture**:

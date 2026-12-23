@@ -46,6 +46,8 @@ export function parseArgs(argv) {
     tier: null,
     self: false,
     noGit: false,
+    noDoctor: false,
+    forcePaths: false,
     staleDays: DEFAULT_STALE_DAYS,
     staleCommits: DEFAULT_STALE_COMMITS,
   };
@@ -58,6 +60,8 @@ export function parseArgs(argv) {
     else if (value === "--apply") args.apply = true;
     else if (value === "--self") args.self = true;
     else if (value === "--no-git") args.noGit = true;
+    else if (value === "--no-doctor") args.noDoctor = true;
+    else if (value === "--force-paths") args.forcePaths = true;
     else if (value === "--tier") {
       const raw = argv[++index];
       if (raw === "1" || raw === "tier1") args.tier = "tier1";
@@ -134,6 +138,26 @@ export function detectTier(repoRoot) {
 export function isProtocolRepo(repoRoot) {
   const realRoot = resolveProjectRoot(repoRoot);
   return pathExistsSafe(realRoot, "spec/CONTEXT_PROTOCOL.md") && pathExistsSafe(realRoot, "examples/software-repo");
+}
+
+// Shared conceptual path tokens cited in normative docs of the protocol repo itself
+export const PROTOCOL_CONCEPT_REFS = new Set([
+  "ai-context/STATE.md",
+  "ai-context/DECISIONS.md",
+  "ai-context/plans/active/",
+  "ai-context/plans/archived/",
+  "ai-context/plans/archived",
+  "ai-context/archive/plans/",
+  "ai-context/decisions/0001-",
+  "ai-context/decisions/NNNN-",
+]);
+
+const NESTED_AGENTS_EXCLUDED_PREFIXES = ["examples/", "templates/", "adapters/", "skills/", "ai-context/archive/"];
+
+export function isNestedAgentsFile(relativePath) {
+  if (relativePath === "AGENTS.md") return false;
+  if (!relativePath.endsWith("/AGENTS.md")) return false;
+  return !NESTED_AGENTS_EXCLUDED_PREFIXES.some((prefix) => relativePath.startsWith(prefix));
 }
 
 export function countLines(text) {

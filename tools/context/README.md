@@ -35,6 +35,11 @@ node tools/context/feedback.mjs add --title "..." --tier both --target protocol 
 node tools/context/feedback.mjs list
 node tools/context/feedback.mjs sync [--apply]
 node tools/context/sync-skills.mjs --target <skills-dir> [--apply]
+
+# Semantic anti-rot doctor & selective peer-learning radar
+node bin/aicontext.mjs doctor --root <project> --strict
+node bin/aicontext.mjs radar scan
+node bin/aicontext.mjs radar inspect <owner/repo>
 ```
 
 ## Key Flags

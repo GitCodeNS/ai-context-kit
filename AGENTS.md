@@ -1,6 +1,6 @@
 # AIContextKit Repository Instructions
 
-This repository dogfoods **Tier 2** of Context Protocol v3 (`0.3.0`) to continuously validate its own governed tooling. At the start of a task, read in order:
+This repository dogfoods **Tier 2** of Context Protocol v3 (`0.4.0`) to continuously validate its own governed tooling. At the start of a task, read in order:
 
 1. `ai-context/AI_CONTEXT.md`
 2. `ai-context/CONTEXT_BUDGET.md`
@@ -14,10 +14,11 @@ Validation commands:
 
 ```powershell
 npm test
-node tools/context/sync.mjs
-node tools/context/check.mjs --strict
-node tools/context/check.mjs --root examples/tier1-minimal --strict --no-git
-node tools/context/check.mjs --root examples/software-repo --strict --no-git
+node bin/aicontext.mjs sync
+node bin/aicontext.mjs check --strict
+node bin/aicontext.mjs doctor --strict
+node bin/aicontext.mjs check --root examples/tier1-minimal --strict --no-git
+node bin/aicontext.mjs check --root examples/software-repo --strict --no-git
 ```
 
 Do not commit or push unless the user explicitly authorizes that Git action.

@@ -3,11 +3,12 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import {
   ALLOWED_CONTEXT_VERSIONS, AUTHORITIES, DEFAULT_STALE_COMMITS, DEFAULT_STALE_DAYS,
-  STATUSES, TERMINAL_PLAN_STATUSES, TYPES, VISIBILITIES,
+  PROTOCOL_CONCEPT_REFS, STATUSES, TERMINAL_PLAN_STATUSES, TYPES, VISIBILITIES,
   collectMarkdown, detectTier, extractContextReferences, extractMarkdownLinks,
-  isManagedDocument, isProtocolRepo, isSafeRelativePath, pathExistsSafe,
-  resolveProjectRoot, slash,
+  isManagedDocument, isNestedAgentsFile, isProtocolRepo, isSafeRelativePath,
+  pathExistsSafe, resolveProjectRoot, slash,
 } from "./core.mjs";
+import { runDoctor } from "./doctor.mjs";
 
 const TIER2_CORE_REQUIRED_PATHS = [
   "ai-context/AI_CONTEXT.md",
@@ -39,17 +40,6 @@ const BOOT_PATHS = [
 
 const SECRET_PATTERN = /\b(?:sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b/g;
 
-// Conceptual Tier 1/template paths cited in normative specs and ADRs of the protocol repo itself
-const PROTOCOL_CONCEPT_REFS = new Set([
-  "ai-context/STATE.md",
-  "ai-context/DECISIONS.md",
-  "ai-context/plans/archived/",
-  "ai-context/plans/archived",
-  "ai-context/archive/plans/",
-  "ai-context/decisions/0001-",
-  "ai-context/decisions/NNNN-",
-]);
-
 function redact(value) {
   return typeof value === "string" ? value.replace(SECRET_PATTERN, "[REDACTED]") : value;
 }
@@ -79,6 +69,28 @@ function checkRelativeLinks(repoRoot, doc, issues) {
       issues.push(issue("error", "broken-markdown-link", `Missing Markdown link target: ${repositoryRelative}`, doc.relativePath));
     }
   }
+}
+
+function checkNestedAgents(repoRoot, documents, tier, issues) {
+  const nestedDocs = documents.filter((doc) => isNestedAgentsFile(doc.relativePath));
+  for (const doc of nestedDocs) {
+    lineChecks(doc, issues);
+    checkRelativeLinks(repoRoot, doc, issues);
+    if (tier === "tier1") {
+      if (doc.lines > 80) {
+        issues.push(issue("error", "nested-agents-lines", `Nested ${doc.relativePath} exceeds 80 lines (${doc.lines} lines)`, doc.relativePath));
+      } else if (doc.lines > 60) {
+        issues.push(issue("warning", "nested-agents-lines", `Nested ${doc.relativePath} exceeds 60-line warning threshold (${doc.lines} lines)`, doc.relativePath));
+      }
+    } else {
+      if (doc.bytes > 3072) {
+        issues.push(issue("error", "nested-agents-budget", `Nested ${doc.relativePath} exceeds 3 KiB (${doc.bytes} bytes)`, doc.relativePath));
+      } else if (doc.bytes > 2048) {
+        issues.push(issue("warning", "nested-agents-budget", `Nested ${doc.relativePath} exceeds 2 KiB warning level (${doc.bytes} bytes)`, doc.relativePath));
+      }
+    }
+  }
+  return nestedDocs.length;
 }
 
 function checkGitStaleness(repoRoot, tier, options, issues) {
@@ -169,6 +181,18 @@ function checkExampleContracts(repoRoot, issues) {
   }
 }
 
+function appendDoctorWarnings(repoRoot, documents, selfMode, options, issues) {
+  if (options.noDoctor) return;
+  const doctorResult = runDoctor(repoRoot, {
+    documents,
+    selfMode,
+    issueLevel: "warning",
+  });
+  for (const item of doctorResult.issues) {
+    issues.push(issue("warning", item.code, item.message, item.file));
+  }
+}
+
 function runTier1Checks(repoRoot, documents, options, issues) {
   for (const requiredPath of ["AGENTS.md", "ai-context/STATE.md"]) {
     if (!pathExistsSafe(repoRoot, requiredPath)) {
@@ -181,6 +205,7 @@ function runTier1Checks(repoRoot, documents, options, issues) {
     lineChecks(doc, issues);
     checkRelativeLinks(repoRoot, doc, issues);
   }
+  const nestedCount = checkNestedAgents(repoRoot, documents, "tier1", issues);
 
   const agentsDoc = documents.find((doc) => doc.relativePath === "AGENTS.md") || null;
   const stateDoc = documents.find((doc) => doc.relativePath === "ai-context/STATE.md") || null;
@@ -201,6 +226,7 @@ function runTier1Checks(repoRoot, documents, options, issues) {
   if (stateBytes > 6144) issues.push(issue("error", "state-budget", `STATE.md exceeds 6 KiB (${stateBytes} bytes)`, "ai-context/STATE.md"));
   else if (stateBytes > 4096) issues.push(issue("warning", "state-budget", `STATE.md exceeds 4 KiB warning level (${stateBytes} bytes)`, "ai-context/STATE.md"));
 
+  appendDoctorWarnings(repoRoot, documents, false, options, issues);
   checkGitStaleness(repoRoot, "tier1", options, issues);
 
   const errors = issues.filter((item) => item.level === "error");
@@ -211,11 +237,12 @@ function runTier1Checks(repoRoot, documents, options, issues) {
     self_mode: false,
     ok: errors.length === 0,
     metrics: {
-      documents: scopedDocs.length,
+      documents: scopedDocs.length + nestedCount,
       agents_lines: agentsLines,
       agents_bytes: agentsBytes,
       state_lines: stateLines,
       state_bytes: stateBytes,
+      nested_agents: nestedCount,
       ai_context_bytes: stateBytes,
       boot_packet_bytes: agentsBytes + stateBytes,
       active_plans: stateDoc ? 1 : 0,
@@ -293,6 +320,8 @@ function runTier2Checks(repoRoot, documents, selfMode, options, issues) {
     }
   }
 
+  const nestedCount = checkNestedAgents(repoRoot, documents, "tier2", issues);
+
   // Anti-drift enforcement for ai-context/plans/active/
   const activeDirExists = pathExistsSafe(repoRoot, "ai-context/plans/active");
   const filesInActiveDir = documents.filter(
@@ -337,6 +366,7 @@ function runTier2Checks(repoRoot, documents, selfMode, options, issues) {
   else if (bootBytes > 24 * 1024) issues.push(issue("warning", "boot-budget", `Startup packet exceeds 24 KiB warning level (${bootBytes} bytes)`));
 
   if (selfMode) checkExampleContracts(repoRoot, issues);
+  appendDoctorWarnings(repoRoot, documents, selfMode, options, issues);
   checkGitStaleness(repoRoot, "tier2", options, issues);
 
   const errors = issues.filter((item) => item.level === "error");
@@ -348,6 +378,7 @@ function runTier2Checks(repoRoot, documents, selfMode, options, issues) {
     ok: errors.length === 0,
     metrics: {
       documents: documents.length,
+      nested_agents: nestedCount,
       ai_context_bytes: aiBytes,
       boot_packet_bytes: bootBytes,
       active_plans: activePlanCount,
@@ -377,6 +408,7 @@ export function runChecks(inputRoot, options = {}) {
     ok: false,
     metrics: {
       documents: documents.length,
+      nested_agents: 0,
       ai_context_bytes: 0,
       boot_packet_bytes: 0,
       active_plans: 0,

@@ -59,6 +59,10 @@ Zero validation scripts required. Zero YAML frontmatter. Only 2–3 files:
 - **`ai-context/STATE.md`** is overwritten in place whenever stage, next steps, or blockers change — never appended as a running log.
 - **`ai-context/DECISIONS.md`** records only high-impact architecture, protocol, storage, security, or platform trade-offs.
 
+### Monorepo Nested `AGENTS.md`
+
+For multi-package repositories (`apps/*`, `packages/*`), keep the root `AGENTS.md` focused on global invariants and add short nested `packages/<name>/AGENTS.md` files (≤ 60 lines warning / 80 lines error in Tier 1; ≤ 2 KiB / 3 KiB in Tier 2) containing only package-specific gotchas and commands.
+
 ### Tier 2: Governed Scale (Upgrade Only When Needed)
 
 Upgrade only when at least one substantive threshold applies:

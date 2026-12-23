@@ -1,0 +1,25 @@
+name: Peer Radar
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run peer radar scan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AICONTEXTKIT_RADAR_DIR: ${{ runner.temp }}/aick-radar
+        run: |
+          node bin/aicontext.mjs radar scan --since-days 14 --min-stars 30 --limit 10
+          cat "$AICONTEXTKIT_RADAR_DIR"/*-radar-digest.md >> "$GITHUB_STEP_SUMMARY"

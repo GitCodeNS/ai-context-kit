@@ -59,7 +59,8 @@ Many repos already have `AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, `memory-bank/
 
 - Overwrite `STATE.md` (or Tier 2 active plan) when phase, baseline, next step, or blockers change — verify against live manifests, tests, and `git status` first.
 - Keep `ai-context/plans/active/` strictly clean in Tier 2: exactly one managed plan with valid frontmatter; move completed plans to archive immediately.
-- Wire automated checks (`tools/context/check.mjs --root . --strict`) into `npm test`, CI, or pre-commit hooks instead of relying on manual memory.
+- Wire automated checks (`tools/context/check.mjs --root . --strict` and `tools/context/doctor.mjs --root . --strict`, or `node bin/aicontext.mjs check --root . --strict`) into `npm test`, CI, or pre-commit hooks instead of relying on manual memory.
+- For monorepos, keep root `AGENTS.md` global and add concise nested `packages/*/AGENTS.md` files (≤ 60 lines warning / 80 lines error in Tier 1) for package-local gotchas.
 
 ## Required Evidence
 

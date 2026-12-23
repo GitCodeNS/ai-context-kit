@@ -1,16 +1,35 @@
 {
   "name": "ai-context-kit",
-  "version": "0.3.0",
-  "private": true,
-  "description": "Markdown-first context management protocol kit for long-running AI collaboration.",
+  "version": "0.4.0",
+  "description": "Two-tier, anti-rot context engineering protocol, doctor checks, portable skills, and peer radar for modern AI coding agents.",
   "type": "module",
+  "bin": {
+    "aicontext": "./bin/aicontext.mjs",
+    "aick": "./bin/aicontext.mjs"
+  },
+  "files": [
+    "bin/",
+    "tools/context/",
+    "!tools/context/tests/",
+    "skills/",
+    "templates/",
+    "adapters/",
+    "domains/",
+    "spec/",
+    "PROTOCOL.md",
+    "README.md",
+    "VERSION",
+    "LICENSE"
+  ],
   "scripts": {
     "context:check": "node tools/context/check.mjs --strict",
+    "context:doctor": "node tools/context/doctor.mjs --strict",
     "context:sync": "node tools/context/sync.mjs",
     "context:index:check": "node tools/context/index.mjs --check",
     "context:feedback": "node tools/context/feedback.mjs",
+    "context:radar": "node tools/context/radar.mjs",
     "skills:sync": "node tools/context/sync-skills.mjs",
-    "test": "node --test tools/context/tests/context-tools.test.mjs tools/context/tests/fixture-contracts.test.mjs tools/context/tests/feedback-tools.test.mjs"
+    "test": "node --test tools/context/tests/context-tools.test.mjs tools/context/tests/fixture-contracts.test.mjs tools/context/tests/feedback-tools.test.mjs tools/context/tests/doctor-and-radar.test.mjs"
   },
   "engines": {
     "node": ">=20"

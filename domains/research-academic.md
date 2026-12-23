@@ -1,73 +1,36 @@
 ---
-context_version: 2
+context_version: 3
 id: AICK-DOMAIN-RESEARCH
 type: domain
 status: active
 authority: canonical
 visibility: public
-updated: 2026-08-12
-related: [AICK-SPEC-PROTOCOL]
+updated: 2026-12-23
+related: [AICK-SPEC-PROTOCOL, AICK-SPEC-RETRIEVAL]
 ---
 
-# Research And Academic Profile
+# Research And Academic Domain Document
 
-This domain document adapts AIContextKit for literature reviews, research projects, papers, experiments, and academic notes.
+Adapts Context Protocol v3 for literature reviews, technical investigations, experiments, and research notes.
 
-## User Entry Paths
+## Anti-Redundancy Rule
 
-- The user downloads this file into a real research workspace and asks an AI assistant to read it.
-- The user sends a GitHub link to this file and tells the AI which research project or source library to manage.
+> Only record what cannot be re-read from primary papers, data files, or Git history in seconds.
 
-In both cases, the AI should bind this domain document to the real research work, propose a local context management plan, and only create files after the user approves the plan.
+- **Record**: research question and scope, source IDs and verification status, hypotheses vs. excluded directions, evidence strength, open questions, and current next step.
+- **Do not record**: full pasted papers, unverified citations, vague summaries without source references, or dated reading diaries.
 
-## Bind To
-
-Bind the context system to a research folder, paper draft, source library, or experiment workspace.
-
-## Remember
-
-- research question,
-- scope,
-- source list,
-- citation status,
-- hypotheses,
-- excluded directions,
-- evidence strength,
-- open questions,
-- draft status,
-- next reading or writing task.
-
-## Do Not Remember
-
-- unsupported claims,
-- unverified citations,
-- vague summaries without source references,
-- obsolete hypotheses unless marked as rejected,
-- entire papers pasted into context.
-
-## Suggested Files
+## Default Structure: Tier 1 (Lightweight)
 
 ```text
-ai-context/
-  AI_CONTEXT.md
-  CONTEXT_PLAN.md
-  domains/
-    active-domain.md
-  research/
-    SOURCES.md
-    LITERATURE_MAP.md
-    OPEN_QUESTIONS.md
-    CLAIMS_AND_EVIDENCE.md
-  handoffs/
-  maps/
+<research-workspace>/
+  AGENTS.md                  # ≤ 100 lines: scope, citation rules, hard constraints, pointers
+  ai-context/
+    STATE.md                 # ≤ 80 lines: overwrite-in-place current question, baseline, next step
+    DECISIONS.md             # optional: methodological choices and excluded directions
 ```
 
-## Context Efficiency Rules
-
-- Do not paste whole papers into active chat unless the task requires close reading.
-- Prefer source maps, citation status, and claim/evidence tables over long summaries.
-- Mark hypotheses, rejected directions, and citation uncertainty explicitly.
-- Keep `ai-context/AI_CONTEXT.md` focused on the current research task and next reading or writing step.
+Upgrade to **Tier 2** (see `examples/research-notes/` and `docs/TIER1_TO_TIER2_MIGRATION.md`) only when source volume or claim-level provenance requires dedicated `SOURCES.md`, `LITERATURE_MAP.md`, `CLAIMS_AND_EVIDENCE.md`, and `OPEN_QUESTIONS.md`.
 
 ## Required Evidence
 
@@ -78,4 +41,4 @@ ai-context/
 
 - Treating an unsupported summary as evidence.
 - Losing provenance while compressing multiple sources.
-- Loading the full corpus when only a claim-level verification is needed.
+- Loading the full corpus when only claim-level verification is needed.

@@ -13,14 +13,14 @@ related: [AICK-PLAN-CURRENT, AICK-MAP-RETRIEVAL, AICK-POLICY-BUDGET, AICK-ADR-00
 
 ## Project
 
-- Name: AIContextKit (`0.3.0`, Context Protocol v3)
+- Name: AIContextKit (`0.4.0`, Context Protocol v3)
 - Remote: `https://github.com/GitCodeNS/ai-context-kit.git`
 - Purpose: portable, file-based, two-tier context protocol kit (Tier 1 lightweight default + Tier 2 governed scale) with optional zero-dependency validators and modern agent skills.
 - Dogfooding tier: **Tier 2 (self)** to keep Tier 2 specs and validators continuously exercised; `examples/tier1-minimal/` demonstrates Tier 1.
 
 ## Current Stage
 
-Context Protocol v3 (`0.3.0`) is pushed to `origin/main` (`57a76f3`). Local-first cross-project feedback loop (`feedback.mjs`, `sync-skills.mjs`, `skills/ai-context-feedback/SKILL.md`, `docs/FEEDBACK_LOOP.md`) is implemented locally and awaiting review.
+`0.4.0` upgrade (semantic `doctor`, nested `AGENTS.md` checks, unified `bin/aicontext.mjs` CLI, peer-learning radar + `ai-context-radar` skill, and focused `domains/`) is implemented locally and awaiting review and commit authorization.
 
 ## Hard Constraints
 

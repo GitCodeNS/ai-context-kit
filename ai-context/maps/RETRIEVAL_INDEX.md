@@ -39,10 +39,12 @@ related: [AICK-BOOTSTRAP, AICK-PLAN-CURRENT]
 
 - `skills/ai-context-init/SKILL.md`
 - `skills/ai-context-feedback/SKILL.md`
+- `skills/ai-context-radar/SKILL.md`
 - `docs/FEEDBACK_LOOP.md`
+- `docs/PEER_LEARNING.md`
 - `templates/tier1/` or specific Tier 2 file under `templates/`
 - `adapters/README.md` and target host adapter
-- Only the specific file under `domains/` being changed
+- Only the specific active file under `domains/` (`software-development.md` or `research-academic.md`)
 
 ## Examples & Tooling
 

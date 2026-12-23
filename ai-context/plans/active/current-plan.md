@@ -9,26 +9,28 @@ updated: 2026-12-23
 related: [AICK-BOOTSTRAP, AICK-ADR-0002, AICK-SPEC-PROTOCOL]
 ---
 
-# Context Protocol v3 Release & Maintenance
+# Context Protocol v3 (`0.4.0`) Maintenance & Release
 
 ## Goal
 
-Keep the Context Protocol v3 (`0.3.0`) two-tier specification, tooling, skill, templates, and examples coherent and green.
+Keep the focused Context Protocol v3 (`0.4.0`) toolkit (two-tier protocol, semantic `doctor`, unified CLI, feedback loop, and selective peer radar) accurate and green.
 
 ## Current State
 
-- Two-tier specification (`spec/`, `PROTOCOL.md`), migration guide (`docs/TIER1_TO_TIER2_MIGRATION.md`), and ADR `AICK-ADR-0002`: completed.
-- Tooling upgrades (`tools/context/`): auto tier detection, `--self` decoupling, Tier 1 light checks, Tier 2 `plans/active/` wild-file enforcement, deterministic `index.mjs` date, optional Git staleness warning, and expanded test suite: completed.
-- Modern agent assets (`skills/ai-context-init/SKILL.md`, `skills/ai-context-feedback/SKILL.md`, `docs/FEEDBACK_LOOP.md`, `templates/tier1/`, `adapters/`, `domains/software-development.md`, `examples/tier1-minimal/`, refreshed `examples/software-repo/`): completed.
-- Cross-project feedback & skill sync tooling (`tools/context/feedback.mjs`, `tools/context/sync-skills.mjs`): completed locally; awaiting review and commit authorization.
-- Local `0.3.0` baseline commit `57a76f3`: pushed to `origin/main`.
+- `0.3.0` baseline and local-first feedback loop: pushed to `origin/main` (`57a76f3`, `1b66cce`).
+- `0.4.0` additions implemented locally:
+  - Semantic anti-rot `doctor` (`tools/context/doctor.mjs`) and monorepo nested `AGENTS.md` checks.
+  - Unified zero-install CLI (`bin/aicontext.mjs` / `aick`).
+  - Selective peer-learning radar (`tools/context/radar.mjs`, `skills/ai-context-radar/SKILL.md`, `.github/workflows/peer-radar.yml`, `docs/PEER_LEARNING.md`).
+  - Focused `domains/` (`software-development`, `research-academic`); archived 6 unmaintained vertical profiles under `ai-context/archive/domains/`.
+- Local commit/push for `0.4.0`: awaiting explicit user authorization.
 
 ## Next Actions
 
-1. Review the `0.3.0` diff and decide whether to authorize committing and pushing.
-2. Collect real-world feedback on Tier 1 line limits and Git staleness warning thresholds.
-3. Open a new scoped active plan before starting future releases.
+1. Review the `0.4.0` diff and confirm whether to commit and push to `origin/main`.
+2. Run the peer radar weekly via GitHub Actions or on demand and evaluate promising peers with `skills/ai-context-radar/SKILL.md`.
+3. Add a concise real-world benchmark table once multi-project numbers are collected.
 
 ## Completion Criteria
 
-All unit tests, self-checks, example validations, deterministic index checks, and whitespace hygiene checks pass with zero errors and zero warnings.
+All unit tests, deterministic index checks, strict context checks, semantic `doctor`, example checks, and whitespace checks pass with zero errors and zero warnings.

@@ -1,0 +1,30 @@
+{
+  "watchlist": [
+    {
+      "repo": "agentsmd/agents.md",
+      "focus": "Cross-tool root AGENTS.md conventions and ecosystem adoption"
+    },
+    {
+      "repo": "github/spec-kit",
+      "focus": "Spec-driven governance gates and constitution patterns"
+    },
+    {
+      "repo": "Fission-AI/OpenSpec",
+      "focus": "Lightweight CLI onboarding and brownfield spec workflow"
+    },
+    {
+      "repo": "cline/cline",
+      "focus": "Memory Bank evolution and agent context compaction practices"
+    },
+    {
+      "repo": "mem0ai/mem0",
+      "focus": "Structured memory lifecycle ideas (without importing runtime server complexity)"
+    }
+  ],
+  "queries": [
+    "\"AGENTS.md\" context",
+    "\"context engineering\" agent",
+    "\"spec-driven development\" agent",
+    "\"memory bank\" coding agent"
+  ]
+}

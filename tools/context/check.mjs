@@ -7,6 +7,7 @@ const result = runChecks(args.root, {
   tier: args.tier,
   self: args.self,
   noGit: args.noGit,
+  noDoctor: args.noDoctor,
   staleDays: args.staleDays,
   staleCommits: args.staleCommits,
 });
@@ -24,6 +25,7 @@ else {
     console.log(`Startup packet: ${formatBytes(result.metrics.boot_packet_bytes)}`);
     console.log(`Active plans: ${result.metrics.active_plans}`);
   }
+  if (result.metrics.nested_agents > 0) console.log(`Nested AGENTS.md: ${result.metrics.nested_agents}`);
   console.log(`Errors: ${result.metrics.errors}; warnings: ${result.metrics.warnings}`);
   for (const item of result.issues) console.log(`[${item.level.toUpperCase()}] ${item.code}: ${item.message}${item.file ? ` (${item.file})` : ""}`);
 }
