@@ -21,7 +21,8 @@ related: [AICK-POLICY-CONTEXT, AICK-SPEC-PRECEDENCE]
 | Conflict precedence | `spec/PRECEDENCE.md` | Resolves instruction and fact conflicts |
 | Privacy and retention | `spec/PRIVACY_AND_RETENTION.md` | Sensitivity and retention controls |
 | Tier 1 → Tier 2 migration | `docs/TIER1_TO_TIER2_MIGRATION.md` | Upgrade thresholds & mapping |
-| Portable setup skill | `skills/ai-context-init/SKILL.md` | Progressive-disclosure workflow |
+| Portable setup & feedback skills | `skills/ai-context-init/SKILL.md`, `skills/ai-context-feedback/SKILL.md` | Progressive-disclosure workflows |
+| Cross-project feedback loop | `docs/FEEDBACK_LOOP.md` | Local-first inbox & Issue sync rules |
 | Current repository state | `ai-context/AI_CONTEXT.md` | Short router only |
 | Current execution | `ai-context/plans/active/current-plan.md` | Exactly one managed active plan |
 | Accepted architecture decisions | `ai-context/decisions/` | One decision per file |

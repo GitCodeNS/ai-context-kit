@@ -64,7 +64,8 @@ node tools/context/adopt.mjs --root <project>
 - [Platform compatibility](docs/COMPATIBILITY.md)
 - [Templates](templates/) (`tier1/` + Tier 2)
 - [Examples](examples/) (`tier1-minimal/` vs `software-repo/` vs `research-notes/`)
-- [Portable Skill](skills/ai-context-init/SKILL.md)
+- [Portable Skills](skills/ai-context-init/SKILL.md) (`ai-context-init`, [ai-context-feedback](skills/ai-context-feedback/SKILL.md))
+- [Cross-Project Feedback Loop](docs/FEEDBACK_LOOP.md)
 - [Optional Context Tools](tools/context/README.md)
 
 ## Repository Layout
@@ -74,7 +75,9 @@ AIContextKit/
   AGENTS.md                  # Root auto-loaded entry (dogfoods Tier 2)
   PROTOCOL.md                # Approachable universal guide (v3)
   spec/                      # Normative Context Protocol v3 specs & schema
-  skills/ai-context-init/    # Portable Agent Skill for setup/refresh/upgrade
+  skills/
+    ai-context-init/         # Portable Skill: setup / refresh / upgrade
+    ai-context-feedback/     # Portable Skill: local-first lesson capture & Issue sync
   templates/
     tier1/                   # Zero-frontmatter Tier 1 templates (default)
     *.template.md            # Tier 2 templates (preserved paths)

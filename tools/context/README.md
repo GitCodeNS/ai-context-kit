@@ -29,6 +29,12 @@ node tools/context/adopt.mjs --root <project>
 node tools/context/index.mjs --root <project>
 node tools/context/index.mjs --root <project> --check
 node tools/context/sync.mjs --root <project>
+
+# Cross-project local-first feedback inbox & Skill sync
+node tools/context/feedback.mjs add --title "..." --tier both --target protocol --symptom "..." --cause "..." --proposal "..."
+node tools/context/feedback.mjs list
+node tools/context/feedback.mjs sync [--apply]
+node tools/context/sync-skills.mjs --target <skills-dir> [--apply]
 ```
 
 ## Key Flags

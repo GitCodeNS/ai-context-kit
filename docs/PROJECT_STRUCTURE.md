@@ -6,7 +6,9 @@ AIContextKit/
   README.md                  # Public positioning & quick start
   PROTOCOL.md                # Approachable universal guide (v3)
   spec/                      # Normative Context Protocol v3 specs & schema
-  skills/ai-context-init/    # Portable Agent Skill (setup / refresh / upgrade)
+  skills/
+    ai-context-init/         # Portable Agent Skill (setup / refresh / upgrade)
+    ai-context-feedback/     # Portable Agent Skill (local-first feedback loop)
   domains/                   # Domain-specific adaptations
   templates/
     tier1/                   # Zero-frontmatter Tier 1 templates (default)

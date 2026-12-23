@@ -20,7 +20,7 @@ related: [AICK-PLAN-CURRENT, AICK-MAP-RETRIEVAL, AICK-POLICY-BUDGET, AICK-ADR-00
 
 ## Current Stage
 
-Context Protocol v3 (`0.3.0`) refactor is complete locally and passing validation; awaiting user review and explicit commit authorization.
+Context Protocol v3 (`0.3.0`) is pushed to `origin/main` (`57a76f3`). Local-first cross-project feedback loop (`feedback.mjs`, `sync-skills.mjs`, `skills/ai-context-feedback/SKILL.md`, `docs/FEEDBACK_LOOP.md`) is implemented locally and awaiting review.
 
 ## Hard Constraints
 

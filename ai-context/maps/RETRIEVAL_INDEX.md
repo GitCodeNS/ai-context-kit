@@ -38,6 +38,8 @@ related: [AICK-BOOTSTRAP, AICK-PLAN-CURRENT]
 ## Skills, Templates, Adapters & Domains
 
 - `skills/ai-context-init/SKILL.md`
+- `skills/ai-context-feedback/SKILL.md`
+- `docs/FEEDBACK_LOOP.md`
 - `templates/tier1/` or specific Tier 2 file under `templates/`
 - `adapters/README.md` and target host adapter
 - Only the specific file under `domains/` being changed
