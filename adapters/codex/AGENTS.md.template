@@ -1,4 +1,23 @@
-# Project AI Context
+# AGENTS.md
+
+<!-- Choose the section matching your tier and delete the other. Keep under 100 lines (Tier 1) or 4 KiB (Tier 2). -->
+
+## Tier 1 (Default — Lightweight)
+
+<One-line project identity and core stack>
+
+- Current state & next steps: `ai-context/STATE.md`
+- Key architecture decisions: `ai-context/DECISIONS.md` (optional)
+
+Hard constraints:
+1. <Invariant and consequence>
+2. <Environment/platform gotcha>
+
+Commands: `<dev>` | `<build>` | `<test>`
+
+---
+
+## Tier 2 (Governed Scale)
 
 At the start of a task, read in order:
 
@@ -8,4 +27,4 @@ At the start of a task, read in order:
 4. `ai-context/plans/active/current-plan.md` if present
 5. Only files selected by the active task route
 
-Do not scan the entire repository at startup. Treat generated indexes, examples, templates, and archives as non-canonical. Follow the project's validation commands before declaring work complete.
+Do not scan the entire repository at startup. Treat generated indexes, examples, templates, and archives as non-canonical. Run the project's validation commands before declaring work complete.

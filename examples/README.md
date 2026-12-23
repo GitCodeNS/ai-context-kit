@@ -1,11 +1,12 @@
 # Examples
 
-This folder will contain practical examples showing how AIContextKit is applied to real work.
+Practical examples comparing AIContextKit's two tiers:
 
-Available examples:
-
-- `software-repo/`: a small software repository context folder example.
-- `research-notes/`: a source-heavy research notes context folder example.
+| Example | Tier | Purpose | Validation Command |
+| --- | --- | --- | --- |
+| `tier1-minimal/` | **Tier 1 (Default)** | Zero-frontmatter `AGENTS.md` + `STATE.md` + `DECISIONS.md` for small-to-medium apps | `node tools/context/check.mjs --root examples/tier1-minimal --strict --no-git` |
+| `software-repo/` | **Tier 2 (Governed)** | Multi-file software repo with `AI_CONTEXT.md`, active plan, budget, retrieval index, and ADR | `node tools/context/check.mjs --root examples/software-repo --strict --no-git` |
+| `research-notes/` | **Tier 2 (Research)** | Source-heavy research workspace with literature map, claims/evidence, and open questions | Validated by `--self` contract checks |
 
 Planned examples:
 

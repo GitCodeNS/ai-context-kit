@@ -13,7 +13,7 @@
     "updated"
   ],
   "properties": {
-    "context_version": { "const": 2 },
+    "context_version": { "enum": [2, 3] },
     "id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9._-]{2,127}$" },
     "type": {
       "enum": [

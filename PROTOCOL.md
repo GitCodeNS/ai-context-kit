@@ -1,352 +1,128 @@
 ---
-context_version: 2
+context_version: 3
 id: AICK-GUIDE-PROTOCOL
 type: specification
 status: active
 authority: canonical
 visibility: public
-updated: 2026-08-12
-related: [AICK-SPEC-PROTOCOL]
+updated: 2026-12-23
+related: [AICK-SPEC-PROTOCOL, AICK-SPEC-RETRIEVAL]
 ---
 
-# Universal AI Context Management Protocol
+# Universal AI Context Management Protocol (v3)
 
 This is the approachable guide. Normative conformance, metadata, lifecycle, precedence, retrieval, and privacy rules live under `spec/`, beginning with `spec/CONTEXT_PROTOCOL.md`.
 
-This protocol teaches an AI assistant how to manage context for long-running work.
-
-It is designed to be copied into any AI system and adapted to any domain.
-
 ## Principle 0: Bind To Real Work
 
-Do not manage this protocol in isolation.
+Before creating context files, identify the user's real work object (repository, folder, research corpus, writing project, etc.). Never manage this protocol in isolation.
 
-Before creating memory files, identify the user's real work object:
-
-- software project,
-- research corpus,
-- writing project,
-- business plan,
-- learning plan,
-- case folder,
-- personal knowledge base,
-- or another active workflow.
-
-If the work object is unclear, ask the user:
+If the target is unclear, ask:
 
 ```text
 Which project, folder, task, or body of material should this context system manage?
 ```
 
-All context files must serve that real work object.
-
 ## Core Principle
 
-The context window is for current reasoning. Long-term memory must be file-based, layered, reviewable, cleanable, and portable.
+> The context window is for current reasoning. Long-term memory must be file-based, minimal, reviewable, cleanable, and portable.
 
-This means:
+## Anti-Redundancy Principle
 
-- Current chat is short-term working memory.
-- Context capacity is a limited performance budget.
-- Durable state belongs in files.
-- Files should be organized by responsibility.
-- Users should be able to inspect and edit the AI's memory.
-- Stale or low-value memory should be removed or compressed.
-- The system should work across AI tools and sessions.
+Only record what **cannot** be quickly verified from the code, manifest, or Git history:
 
-## Required AI Behavior
+| Record (Cross-Session Memory) | Do NOT Record (Live-Queryable / High-Rot) |
+| --- | --- |
+| One-line project identity & key boundaries | Full directory trees or static `REPO_MAP` / `CODE_MAP` |
+| Hard invariants & consequences of breaking them | Dated "files edited this session" change diaries (`git log` owns this) |
+| Environment / platform / network gotchas | Copied source code blocks |
+| Rationale & constraints behind major decisions | Raw terminal logs or full test transcripts |
+| Current phase, next step, and open blockers | Unverified guesses or obsolete task checklists |
 
-After reading this protocol, the AI must:
+## Choose The Right Tier
 
-1. Bind the context system to the user's real work object.
-2. Read the relevant domain document.
-3. Propose a local context management plan before creating files.
-4. Locate or create the active context file for that work after user approval.
-5. Prefer a local `ai-context/` folder unless the user or project requires a different layout.
-6. Use the active chat only for current reasoning and interaction.
-7. Store durable state in structured files near the work object.
-8. Load only the files needed for the current task.
-9. Update durable context when decisions, state, validation, or blockers change.
-10. Keep memory concise enough that a future AI can act on it quickly.
-11. Protect the user's context budget by avoiding broad, low-value loading.
+Start with **Tier 1** unless you have a concrete reason to adopt **Tier 2**.
 
-The AI should not create memory files just because this protocol exists. It should create them only when they help the user's real work continue across sessions.
+### Tier 1: Lightweight Default (~90% of projects)
 
-## Memory Layers
+Zero validation scripts required. Zero YAML frontmatter. Only 2–3 files:
 
-Use layered memory instead of one large file.
+```text
+<project>/
+  AGENTS.md                  # ≤ 100 lines: identity, key entries, hard constraints, commands, pointers
+  ai-context/
+    STATE.md                 # ≤ 80 lines: overwrite-in-place living status (baseline, next steps, limits)
+    DECISIONS.md             # optional: concise append-only ADR (5–10 lines each)
+```
 
-### 1. Global User Rules
+- **Root `AGENTS.md`** is the cross-tool auto-loaded entry (Antigravity, Codex, Cursor, etc.). Thin host adapters (`CLAUDE.md`, `.cursor/rules/`) point to it without duplicating facts.
+- **`ai-context/STATE.md`** is overwritten in place whenever stage, next steps, or blockers change — never appended as a running log.
+- **`ai-context/DECISIONS.md`** records only high-impact architecture, protocol, storage, security, or platform trade-offs.
 
-Purpose:
-- stable user preferences,
-- communication style,
-- safety preferences,
-- recurring workflow expectations.
+### Tier 2: Governed Scale (Upgrade Only When Needed)
 
-Do not store project-specific facts here.
+Upgrade only when at least one substantive threshold applies:
 
-### 2. Project Rules
+- source files exceed ~100 and a single `STATE.md` cannot stay clear;
+- multiple parallel workstreams span months or frequent multi-agent handoffs;
+- complex native bridges, cross-language protocol boundaries, multi-OS matrices, or strict privacy/audit rules exist.
 
-Purpose:
-- stable project conventions,
-- build/test commands,
-- architecture constraints,
-- domain rules,
-- safety boundaries.
+Tier 2 adds `AI_CONTEXT.md`, `CONTEXT_BUDGET.md`, `maps/RETRIEVAL_INDEX.md`, `plans/active/` + `plans/archived/`, `decisions/*.md`, YAML frontmatter (`context_version: 3`, compatible with `2`), and automated validation. See `docs/TIER1_TO_TIER2_MIGRATION.md`.
 
-Examples:
-- `AGENTS.md`
-- `CLAUDE.md`
-- `PROJECT_RULES.md`
+## Modern Agent Workflow (Rules + Skills)
 
-### 3. Active Context
-
-Purpose:
-- binding to the real work object,
-- current phase,
-- active task,
-- next task,
-- reading map,
-- validation state,
-- current blockers,
-- changed files or artifacts,
-- handoff prompt.
-
-Recommended file:
-- `ai-context/AI_CONTEXT.md`
-
-This should be the first file a new AI session reads.
-
-Small projects may keep `AI_CONTEXT.md` at the project root, but the default recommendation is to keep context files together in `ai-context/`.
-
-### 4. Domain Document
-
-Purpose:
-- domain-specific memory rules,
-- domain-specific risks,
-- required evidence,
-- templates and workflow patterns.
-
-Examples:
-- software development domain document,
-- academic research domain document,
-- writing domain document,
-- legal/compliance domain document.
-
-### 5. Deep Docs
-
-Purpose:
-- architecture,
-- source maps,
-- decision records,
-- task plans,
-- research notes,
-- worldbuilding notes,
-- long-form project history.
-
-These should be loaded only when the active task needs them.
+1. **Always-on thin rules (`AGENTS.md`)**: loaded automatically by modern agents at session start. No manual "paste this startup prompt every chat" required.
+2. **On-demand skills (`SKILL.md`)**: place `skills/ai-context-init/SKILL.md` in `.agents/skills/` (or your host plugin system) so setup, refresh, and Tier 1 → Tier 2 evaluation load only when needed.
+3. **Fallback for hosts without auto-discovery**: use `adapters/generic/NEW_SESSION_PROMPT.md`.
 
 ## Session Start Workflow
 
-At the start of a session, the AI should:
-
-1. Read `ai-context/AI_CONTEXT.md`, or the project root `AI_CONTEXT.md` if that is the project's chosen layout.
-2. Identify the active task and domain.
-3. Read the listed domain document if present.
-4. Read only task-specific docs and files.
-5. Avoid broad scans unless the user asks for a full review.
-6. Confirm the next action if the task direction is ambiguous.
-
-If no active context file exists yet:
-
-1. Identify the real work object.
-2. Ask the user for the work object if it is unclear.
-3. Read the relevant domain document.
-4. Propose a local context management plan.
-5. After user approval, create a short `ai-context/AI_CONTEXT.md` using the template.
-6. Add a reading map instead of copying large project history into the file.
-
-## User Adoption Paths
-
-Users usually apply AIContextKit in one of two ways:
-
-1. Download a domain document from AIContextKit, place it in the real project folder, and ask the AI assistant to read it.
-2. Copy a GitHub link to a domain document and send that link to the AI assistant.
-
-In both cases, the AI must bind the rules to the user's real project or data, then design a local context management system for that work.
-
-The AI should tell the user:
-
-- which real work object it is binding to,
-- which domain document it is using,
-- what local context folder it recommends,
-- what each file or folder will store,
-- how the plan protects the context window,
-- what it will read next and what it will avoid reading.
-
-The default local context folder is:
-
-```text
-ai-context/
-```
-
-Suggested first structure:
-
-```text
-ai-context/
-  AI_CONTEXT.md
-  CONTEXT_PLAN.md
-  domains/
-    active-domain.md
-  decisions/
-  handoffs/
-  maps/
-```
-
-This structure is a starting point, not a requirement. The AI should simplify it for small projects and extend it for large projects only when there is a clear need.
-
-## During Work
-
-The AI should:
-
-- keep the chat focused on the active task,
-- use targeted file reads and searches,
-- summarize noisy outputs instead of storing them verbatim,
-- update durable docs when decisions or state change,
-- avoid carrying stale assumptions forward,
-- separate facts, assumptions, decisions, and open questions.
+- **Tier 1**:
+  1. Rely on auto-loaded `AGENTS.md`.
+  2. Read `ai-context/STATE.md`.
+  3. Read `ai-context/DECISIONS.md` only when touching architecture, storage, security, or platform boundaries.
+  4. Verify code and manifest details via targeted search — never scan the whole repo blindly.
+- **Tier 2**:
+  1. Read `ai-context/AI_CONTEXT.md`, `CONTEXT_BUDGET.md`, `maps/RETRIEVAL_INDEX.md`, and `plans/active/current-plan.md`.
+  2. Follow one task route only.
+  3. Exclude `archive/`, `node_modules/`, `dist/`, `build/`, and generated indexes at startup.
 
 ## Update Triggers
 
 Update durable context when:
 
-- the active goal changes,
-- the next recommended task changes,
-- a decision is accepted,
-- validation succeeds or fails,
-- a blocker appears or is resolved,
-- important files or artifacts are created,
-- a new reading map would help the next session.
+- the active phase, baseline, next step, or blocker changes (overwrite `STATE.md` or active plan);
+- a major architecture, protocol, storage, security, or platform decision is accepted;
+- a new hard constraint or environment gotcha is discovered.
 
-Do not update durable context for:
-
-- every intermediate thought,
-- raw command output,
-- temporary guesses,
-- duplicate information already obvious from nearby files,
-- abandoned details that no longer affect future work.
-
-## Context Pressure Rules
-
-When the host exposes reliable context usage, projects may define percentage thresholds. The portable default uses observable signals instead: task drift, unrelated branches, repeated stale decisions, excessive source summarization, validation output that cannot be compressed safely, or loss of a clear next action.
-
-When these signals appear, finish or narrow the current subtask, update canonical state, and prepare a fresh-session handoff. See `spec/RETRIEVAL_RULES.md`.
-
-A new session should start from `ai-context/AI_CONTEXT.md`, not from the full old chat.
-
-## Context Efficiency Rules
-
-For every file or document loaded into the active chat, the AI should be able to answer:
-
-- Why is this needed for the current task?
-- Is there a smaller file, section, search result, or summary that would be enough?
-- Should the durable result be stored in `ai-context/AI_CONTEXT.md`, a decision record, a domain doc, or not stored at all?
-
-For software development, avoid reading an entire repository at session start. Start from `ai-context/AI_CONTEXT.md`, project rules, package/build metadata, and targeted search. Load implementation files only when they are relevant to the active task.
-
-## Handoff Workflow
-
-Before ending a meaningful session, the AI should update:
-
-1. `ai-context/AI_CONTEXT.md`
-   - current state,
-   - next task,
-   - changed files,
-   - validation state,
-   - risks or blockers.
-
-2. Domain or task docs
-   - durable decisions,
-   - completed work,
-   - accepted plans,
-   - important evidence.
-
-3. Optional project history
-   - only if the project needs a chronological record.
-
-## What Should Be Remembered
-
-Remember:
-
-- user-approved decisions,
-- current goals,
-- stable constraints,
-- active task status,
-- changed files or artifacts,
-- validation results,
-- known risks,
-- important source paths,
-- domain-specific safety rules.
-
-Do not remember:
-
-- raw logs,
-- temporary guesses,
-- failed approaches without lessons,
-- huge pasted documents,
-- outdated task details,
-- information already obvious from filenames,
-- unsupported claims.
-
-## Reading Map Pattern
-
-Every active context file should act as a router.
-
-Example:
-
-```text
-For implementation work:
-- PROJECT_RULES.md
-- docs/ARCHITECTURE.md
-- src/relevant-module/
-
-For validation:
-- docs/VALIDATION.md
-- package.json
-- CI config
-
-For research:
-- docs/SOURCES.md
-- notes/current-question.md
-```
-
-The context file should point to deeper material instead of duplicating it.
+Before updating, verify facts against real code, config manifests, tests, or `git status` / recent commits.
 
 ## Anti-Patterns
 
-Avoid:
+- Forcing Tier 2 folders and 7-field frontmatter onto a small project.
+- Treating `STATE.md` or `AI_CONTEXT.md` as a dated changelog.
+- Dropping untracked roadmap files into `plans/active/` beside a stale `current-plan.md` (dual-track drift).
+- Hand-maintaining static `REPO_MAP` trees that rot after every refactor.
+- Duplicating mutable facts across `AGENTS.md`, `CLAUDE.md`, Cursor rules, and `ai-context/`.
+- Running standalone validators only when someone remembers instead of wiring them into `npm test`, CI, or Git hooks.
 
-- creating one giant memory file,
-- copying large chat transcripts into project memory,
-- storing private or sensitive information without a clear need,
-- treating unverified assumptions as facts,
-- loading every file at session start,
-- spending most of the context window before work begins,
-- storing bulky summaries that are slower to use than the source files,
-- letting stale plans override the user's newest instruction,
-- managing AIContextKit itself when the user asked to manage another project.
+## Optional Automated Checks
 
-## User-Visible Commitment
+If you want lightweight drift protection, run `tools/context/check.mjs` from your existing test script or CI:
 
-After reading this protocol, the AI should be able to tell the user:
+- **Tier 1**: verifies file presence, line/byte budgets, relative links, secrets, and optional Git staleness warning.
+- **Tier 2**: additionally enforces frontmatter, `plans/active/` hygiene (no unmanaged wild files or terminal-status plans), references, budgets, and derived-index consistency.
+
+## Universal Fallback Prompt (Hosts Without Auto-Load)
+
+Tier 1:
 
 ```text
-I will use the context window only for current reasoning. I will keep long-term memory in structured files that are layered, reviewable, cleanable, and portable. I will bind this system to your real project or task, then create and maintain only the context files that help that work continue across sessions.
+Continue this project. Read AGENTS.md and ai-context/STATE.md (check ai-context/DECISIONS.md only if needed), then continue the active task.
 ```
 
-## Universal New-Session Prompt
+Tier 2:
 
 ```text
-Continue this project. First read ai-context/AI_CONTEXT.md. Follow its reading map and context management rules. Then continue the current task.
+Continue this project. Read ai-context/AI_CONTEXT.md, follow its budget, retrieval index, and active plan, then continue the active task.
 ```

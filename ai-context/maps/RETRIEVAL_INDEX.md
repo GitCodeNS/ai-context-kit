@@ -1,11 +1,11 @@
 ---
-context_version: 2
+context_version: 3
 id: AICK-MAP-RETRIEVAL
 type: map
 status: active
 authority: canonical
 visibility: internal
-updated: 2026-08-12
+updated: 2026-12-23
 related: [AICK-BOOTSTRAP, AICK-PLAN-CURRENT]
 ---
 
@@ -18,41 +18,34 @@ related: [AICK-BOOTSTRAP, AICK-PLAN-CURRENT]
 3. `ai-context/maps/RETRIEVAL_INDEX.md`
 4. `ai-context/plans/active/current-plan.md`
 
-## Context Governance Or Migration
+## Protocol Specifications & Decisions
 
-- `ai-context/CONTEXT_PLAN.md`
-- `ai-context/maps/SOURCE_OF_TRUTH_MAP.md`
-- `ai-context/reports/CONTEXT_PROTOCOL_V2_MIGRATION_REPORT.md`
 - `spec/CONTEXT_PROTOCOL.md`
+- `spec/METADATA_SCHEMA.md`
 - `spec/LIFECYCLE.md`
 - `spec/PRECEDENCE.md`
+- `spec/RETRIEVAL_RULES.md`
+- `ai-context/decisions/0002-two-tier-context-protocol-v3.md`
 
-## Public Protocol Or Positioning
+## Public Positioning & Migration
 
-- `PROTOCOL.md`
 - `README.md`
+- `PROTOCOL.md`
 - `docs/USER_WORKFLOW.md`
-- `docs/DESIGN_NOTES.md` only when rationale is needed
+- `docs/TIER1_TO_TIER2_MIGRATION.md`
+- `docs/COMPATIBILITY.md`
 
-## Templates And Domains
+## Skills, Templates, Adapters & Domains
 
-- The specific file under `templates/` or `domains/` being changed
-- `spec/METADATA_SCHEMA.md`
-- `templates/DOMAIN_DOCUMENT.template.md` when harmonizing domain contracts
+- `skills/ai-context-init/SKILL.md`
+- `templates/tier1/` or specific Tier 2 file under `templates/`
+- `adapters/README.md` and target host adapter
+- Only the specific file under `domains/` being changed
 
-Do not load every domain unless the task is cross-domain consistency.
+## Examples & Tooling
 
-## Examples And Fixtures
-
-- The selected example directory
-- `examples/README.md`
-- `ai-context/maps/VALIDATION_MAP.md`
-
-## Tooling And Validation
-
-- `tools/context/README.md`
-- Relevant files under `tools/context/lib/`
-- Relevant test fixture only
+- `examples/README.md` and the selected example (`tier1-minimal/`, `software-repo/`, `research-notes/`)
+- `tools/context/README.md` and relevant files under `tools/context/lib/`
 - `ai-context/maps/VALIDATION_MAP.md`
 
 ## Historical Trace

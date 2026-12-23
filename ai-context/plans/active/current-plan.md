@@ -1,34 +1,33 @@
 ---
-context_version: 2
+context_version: 3
 id: AICK-PLAN-CURRENT
 type: plan
 status: active
 authority: canonical
 visibility: internal
-updated: 2026-08-13
-related: [AICK-BOOTSTRAP, AICK-REPORT-V2-MIGRATION, AICK-REPORT-SECURITY, AICK-REPORT-RC-20260812]
+updated: 2026-12-23
+related: [AICK-BOOTSTRAP, AICK-ADR-0002, AICK-SPEC-PROTOCOL]
 ---
 
-# Post-Publication Maintenance
+# Context Protocol v3 Release & Maintenance
 
 ## Goal
 
-Keep the published Context Protocol v2 baseline healthy while collecting evidence for the next release.
+Keep the Context Protocol v3 (`0.3.0`) two-tier specification, tooling, skill, templates, and examples coherent and green.
 
 ## Current State
 
-- Context Protocol v2 migration and release-candidate review: completed.
-- Strict context checks and regression tests: passing.
-- First local commit and GitHub publication: authorized on 2026-08-13.
-- Release target: public `main` branch of `GitCodeNS/ai-context-kit`.
+- Two-tier specification (`spec/`, `PROTOCOL.md`), migration guide (`docs/TIER1_TO_TIER2_MIGRATION.md`), and ADR `AICK-ADR-0002`: completed.
+- Tooling upgrades (`tools/context/`): auto tier detection, `--self` decoupling, Tier 1 light checks, Tier 2 `plans/active/` wild-file enforcement, deterministic `index.mjs` date, optional Git staleness warning, and expanded test suite: completed.
+- Modern agent assets (`skills/ai-context-init/SKILL.md`, `templates/tier1/`, `adapters/`, `domains/software-development.md`, `examples/tier1-minimal/`, refreshed `examples/software-repo/`): completed.
+- Local Git commit/push: awaiting explicit user authorization.
 
 ## Next Actions
 
-1. Verify the published baseline from a clean checkout.
-2. Route defects and adoption feedback through task-scoped context.
-3. Keep protocol changes backward-compatible or document migrations explicitly.
-4. Prepare a new active plan before starting the next release scope.
+1. Review the `0.3.0` diff and decide whether to authorize committing and pushing.
+2. Collect real-world feedback on Tier 1 line limits and Git staleness warning thresholds.
+3. Open a new scoped active plan before starting future releases.
 
 ## Completion Criteria
 
-The published baseline remains reproducible, strict checks stay green, and the next release starts only from a separately scoped active plan.
+All unit tests, self-checks, example validations, deterministic index checks, and whitespace hygiene checks pass with zero errors and zero warnings.

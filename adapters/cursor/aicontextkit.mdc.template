@@ -1,6 +1,6 @@
 ---
-description: Route project work through the AIContextKit startup packet
+description: Route project work through AGENTS.md and ai-context/
 alwaysApply: true
 ---
 
-Start from `ai-context/AI_CONTEXT.md`. Follow its context budget, retrieval index, current plan, and validation route. Do not preload archives, examples, generated outputs, or unrelated source areas. Keep mutable facts in their canonical AIContextKit owners, not in this rule.
+Follow root `AGENTS.md` as the primary project entry. For Tier 1 projects, read `ai-context/STATE.md` (and `ai-context/DECISIONS.md` only when relevant). For Tier 2 projects, follow the startup packet under `ai-context/` (`AI_CONTEXT.md`, `CONTEXT_BUDGET.md`, `maps/RETRIEVAL_INDEX.md`, and the active plan). Do not preload archives, examples, generated outputs, or unrelated source areas. Keep mutable facts in `ai-context/`, not in this rule.

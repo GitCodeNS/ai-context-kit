@@ -151,3 +151,13 @@ Positioning:
 ## Context Protocol v2 Evolution
 
 The first draft established the right conceptual layers but relied mainly on assistant discipline. Context Protocol v2 adds a normative contract, metadata, lifecycle, precedence, source ownership, privacy rules, complete fixtures, optional adapters, and zero-dependency assurance tools. These additions remain optional by conformance level so small projects do not inherit enterprise complexity.
+
+## Context Protocol v3 Evolution (Field Lessons)
+
+Real-world multi-month use of Protocol v2 in an active repository (`RuleDocx`) revealed three practical failure modes:
+
+1. **Ceremony-driven dual-track drift**: requiring multi-directory layout, 7 YAML frontmatter fields, and manual sync commands on every project pushed developers and agents to drop untracked roadmaps beside stale canonical plans.
+2. **Mismatch with modern agent defaults**: modern coding agents auto-load root `AGENTS.md` and support progressive-disclosure `SKILL.md` workflows, making manual startup prompts unnecessary for most hosts.
+3. **Static map rot**: hand-maintained repository trees go stale quickly, whereas live search gives agents exact structure in seconds.
+
+Context Protocol v3 responds with a strict **two-tier split** (Tier 1 zero-frontmatter default vs. Tier 2 governed scale), the **Anti-Redundancy Principle**, a portable `skills/ai-context-init/SKILL.md`, and anti-drift validator upgrades (tier auto-detection, `--self` decoupling, `plans/active/` wild-file errors, deterministic derived index dates, and optional Git staleness warnings).

@@ -1,15 +1,15 @@
 ---
-context_version: 2
+context_version: 3
 id: AICK-SPEC-PROTOCOL
 type: specification
 status: active
 authority: canonical
 visibility: public
-updated: 2026-08-12
-related: [AICK-SPEC-METADATA, AICK-SPEC-LIFECYCLE, AICK-SPEC-PRECEDENCE]
+updated: 2026-12-23
+related: [AICK-SPEC-METADATA, AICK-SPEC-LIFECYCLE, AICK-SPEC-PRECEDENCE, AICK-SPEC-RETRIEVAL]
 ---
 
-# AIContextKit Context Protocol v2
+# AIContextKit Context Protocol v3
 
 ## Normative Language
 
@@ -21,31 +21,50 @@ An AIContextKit context system MUST be:
 
 - bound to a concrete work object;
 - file-based and human-reviewable;
-- layered by responsibility and lifecycle;
-- selective in retrieval;
-- explicit about authority, freshness, and validation;
-- portable without requiring a runtime service;
+- right-sized to project complexity (low-friction by default);
+- selective in retrieval and grounded in live repository state;
+- explicit about non-obvious constraints, decisions, and current state;
+- portable across AI coding agents without requiring a runtime service;
 - safe to adopt alongside existing context files.
 
-## Conformance Levels
+## Two-Tier Protocol
 
-### Level 0: Guided
+Context Protocol v3 replaces the four-level v2 conformance ladder with two practical tiers. Projects MUST state or make clear which tier they use. Higher-tier ceremony MUST NOT be forced onto simple projects.
 
-A project has one short active context router and a documented new-session prompt. It can be used manually with any assistant.
+| Tier | Target Scope | Files | Metadata | Automation |
+| --- | --- | --- | --- | --- |
+| **Tier 1: Lightweight Default** | ~90% of repositories and small-to-medium projects | Root `AGENTS.md` (≤ 100 lines), `ai-context/STATE.md` (≤ 80 lines, overwrite-in-place), optional `ai-context/DECISIONS.md` (single-file concise ADR) | None (zero YAML frontmatter) | Optional light line/budget/secret checks |
+| **Tier 2: Governed Scale** | Large, multi-month, parallel-stream, or cross-platform/compliance projects | Root `AGENTS.md`, `ai-context/AI_CONTEXT.md`, `CONTEXT_BUDGET.md`, `maps/RETRIEVAL_INDEX.md`, `plans/active/`, `plans/archived/`, `decisions/*.md`, `archive/` | 7-field YAML frontmatter (`context_version: 3`, backward-compatible with `2`) | Automated metadata, active-plan, budget, link, and staleness checks |
 
-### Level 1: Routed
+### Upgrade Thresholds (Tier 1 → Tier 2)
 
-A project also has a context plan, a retrieval map, a current task or plan, and a project or vendor entry file when supported.
+A project SHOULD stay on Tier 1 unless at least one substantive complexity threshold is met:
 
-### Level 2: Managed
+1. Source size exceeds roughly 100 files and a single `STATE.md` can no longer summarize active areas clearly.
+2. Multiple parallel workstreams run across months or require frequent multi-agent handoffs.
+3. Complex native bridges, cross-language protocol boundaries, multi-OS packaging matrices, or strict privacy/audit rules require formal ownership and lifecycle tracking.
 
-Canonical context documents use v2 metadata, lifecycle and precedence rules, quantitative budgets, source-of-truth ownership, and validation checks.
+See `docs/TIER1_TO_TIER2_MIGRATION.md` for the migration mapping and anti-drift checklist.
 
-### Level 3: Assured
+### Mapping From v2 Conformance Levels
 
-The project validates metadata, references, budgets, indexes, fixtures, migration safety, and release gates automatically.
+| v2 Level | v3 Equivalent |
+| --- | --- |
+| Level 0 (Guided) | Tier 1 (Lightweight Default) |
+| Level 1 (Routed) | Tier 1 with optional `DECISIONS.md`, or entry-level Tier 2 |
+| Level 2 (Managed) | Tier 2 (Governed Scale) |
+| Level 3 (Assured) | Tier 2 with automated validation wired into tests/CI/hooks |
 
-Projects MUST state the level they claim. Optional higher-level features MUST NOT be presented as mandatory for Level 0 users.
+## Anti-Redundancy Principle
+
+> Only record what cannot be reliably read from the code, manifest, or Git history in seconds.
+
+Every context system MUST separate:
+
+- **Durable non-obvious memory (MUST capture)**: one-line identity and boundaries, hard invariants and consequences, environment/platform/network gotchas, rationale and constraints behind major decisions, current phase, next step, and open blockers.
+- **Live queryable facts (MUST NOT duplicate)**: full directory trees, hand-maintained static `REPO_MAP` / `CODE_MAP` inventories, chronological "what files changed today" logs (belong in `git log` / `CHANGELOG.md`), copied source blocks, and raw command output.
+
+Mutable state files (`STATE.md` in Tier 1; `AI_CONTEXT.md` and `plans/active/current-plan.md` in Tier 2) MUST be **overwritten in place**, not appended as running diaries. Before updating state, agents SHOULD verify against real code, manifests, and recent Git/test evidence.
 
 ## Required Concepts
 
@@ -53,28 +72,27 @@ Every conforming system MUST distinguish:
 
 - working chat from durable context;
 - current state from history;
-- canonical sources from derived indexes;
+- live source truth from stale summaries;
 - facts from assumptions, proposals, decisions, and external confirmations;
 - active work from completed, rejected, superseded, or archived work;
 - public context from internal or sensitive context.
 
+Tier 2 systems MUST additionally distinguish canonical sources from derived indexes.
+
 ## Bootstrap Contract
 
-The startup path MUST identify:
+The startup path MUST start from the host-discovered root entry (`AGENTS.md` when supported) and identify:
 
-1. the work object;
-2. the current goal or task;
-3. the next action;
-4. blockers and hard constraints;
-5. the retrieval route;
-6. validation commands or evidence;
-7. the canonical owners for mutable facts.
+1. the work object and core stack;
+2. hard constraints and environment gotchas;
+3. validation / build / run commands;
+4. where current state lives (`ai-context/STATE.md` for Tier 1; `ai-context/AI_CONTEXT.md` and startup packet for Tier 2).
 
-The bootstrap MUST route to deeper files instead of copying project history. A platform adapter MAY make the bootstrap automatic, but the core MUST remain usable through a manual prompt.
+The bootstrap MUST route to deeper files instead of copying history. Adapters MAY provide host-specific pointers, and a manual prompt MAY serve hosts without automatic project instruction loading.
 
 ## Durable Context Contract
 
-Durable context MUST be stored only when it can improve a future decision or action. Raw logs, copied source, temporary guesses, duplicate inventories, and obsolete instructions MUST NOT enter the active layer.
+Durable context MUST be stored only when it improves a future decision or action. Raw logs, copied source, temporary guesses, duplicate static inventories, and obsolete instructions MUST NOT enter the active layer.
 
 Each mutable fact category SHOULD have one canonical owner. Repetition is allowed only for stable explanatory text or derived summaries that clearly identify their source.
 
@@ -82,11 +100,11 @@ Each mutable fact category SHOULD have one canonical owner. Repetition is allowe
 
 Retrieval MUST begin from the active task and select the smallest set of sufficiently authoritative evidence. Broad scans MAY be used for explicit audits, discovery tasks, or when targeted retrieval cannot establish correctness.
 
-Selection SHOULD consider task relevance, authority, freshness, validation value, sensitivity, and cost. See `RETRIEVAL_RULES.md`.
+Always-on rules (`AGENTS.md`) SHOULD remain thin and stable. Reusable workflows (initializing, refreshing, or migrating context) SHOULD live in on-demand Agent Skills (`SKILL.md`) loaded via progressive disclosure. See `RETRIEVAL_RULES.md`.
 
 ## Update Contract
 
-Canonical context MUST be updated when the current goal, next action, accepted decision, blocker, validation result, ownership, or compatibility rule changes. It SHOULD NOT be updated for every intermediate thought.
+Canonical context MUST be updated when the current goal, next action, accepted decision, blocker, validation result, ownership, or compatibility rule changes. It SHOULD NOT be updated for every intermediate thought or commit-level file list.
 
 ## Adoption Contract
 
@@ -101,11 +119,14 @@ When context already exists, an implementation MUST:
 
 ## Validation Contract
 
-Managed and Assured systems MUST validate their claimed level. Failure messages MUST name the document, rule, and repair direction. Derived files MUST be reproducible and marked non-canonical.
+Automated validation SHOULD run inside the project's existing test suite, CI, or Git hooks rather than relying on manual memory.
+
+- Tier 1 checks SHOULD verify presence, line/byte budgets, relative Markdown links, and credential patterns without requiring YAML frontmatter.
+- Tier 2 checks MUST validate metadata, `plans/active/` hygiene (no unmanaged wild files or terminal-status plans), references, budgets, and reproducibility of derived indexes. Failure messages MUST name the document, rule, and repair direction.
 
 ## Vendor Boundary
 
-Vendor-specific instruction files and integrations MUST remain adapters. They MAY define automatic discovery or command syntax but MUST NOT become the only owner of project facts.
+Vendor-specific instruction files and integrations MUST remain thin adapters. They MAY define automatic discovery or command syntax but MUST NOT duplicate mutable project facts.
 
 ## Security Boundary
 

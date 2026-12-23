@@ -8,8 +8,12 @@ export const TYPES = new Set([
 export const STATUSES = new Set([
   "active", "proposed", "accepted", "blocked", "completed", "rejected", "superseded", "archived",
 ]);
+export const TERMINAL_PLAN_STATUSES = new Set(["completed", "archived", "superseded", "rejected"]);
+export const ALLOWED_CONTEXT_VERSIONS = new Set([2, 3]);
 export const AUTHORITIES = new Set(["canonical", "derived", "reference"]);
 export const VISIBILITIES = new Set(["public", "internal", "sensitive"]);
+export const DEFAULT_STALE_DAYS = 30;
+export const DEFAULT_STALE_COMMITS = 10;
 export const DISCOVERY_LIMITS = Object.freeze({
   maxDepth: 64,
   maxFiles: 10000,
@@ -24,8 +28,27 @@ export function slash(value) {
   return value.split(path.sep).join("/");
 }
 
+function parsePositiveInt(raw, flag) {
+  const value = Number.parseInt(raw, 10);
+  if (!Number.isInteger(value) || value <= 0) {
+    throw new Error(`Invalid value for ${flag}: expected a positive integer, got '${raw}'`);
+  }
+  return value;
+}
+
 export function parseArgs(argv) {
-  const args = { root: process.cwd(), json: false, strict: false, check: false, apply: false };
+  const args = {
+    root: process.cwd(),
+    json: false,
+    strict: false,
+    check: false,
+    apply: false,
+    tier: null,
+    self: false,
+    noGit: false,
+    staleDays: DEFAULT_STALE_DAYS,
+    staleCommits: DEFAULT_STALE_COMMITS,
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index];
     if (value === "--root") args.root = path.resolve(argv[++index]);
@@ -33,6 +56,18 @@ export function parseArgs(argv) {
     else if (value === "--strict") args.strict = true;
     else if (value === "--check") args.check = true;
     else if (value === "--apply") args.apply = true;
+    else if (value === "--self") args.self = true;
+    else if (value === "--no-git") args.noGit = true;
+    else if (value === "--tier") {
+      const raw = argv[++index];
+      if (raw === "1" || raw === "tier1") args.tier = "tier1";
+      else if (raw === "2" || raw === "tier2") args.tier = "tier2";
+      else throw new Error(`Invalid value for --tier: expected 1 or 2, got '${raw}'`);
+    } else if (value === "--stale-days") {
+      args.staleDays = parsePositiveInt(argv[++index], "--stale-days");
+    } else if (value === "--stale-commits") {
+      args.staleCommits = parsePositiveInt(argv[++index], "--stale-commits");
+    }
   }
   return args;
 }
@@ -76,6 +111,37 @@ export function safePath(root, relativePath) {
     if (!isInsideRoot(realRoot, realCurrent)) throw new Error("Resolved path escapes project root");
   }
   return candidate;
+}
+
+export function pathExistsSafe(root, relativePath) {
+  return fs.existsSync(safePath(root, relativePath));
+}
+
+export function detectTier(repoRoot) {
+  const realRoot = resolveProjectRoot(repoRoot);
+  const tier2Markers = [
+    "ai-context/AI_CONTEXT.md",
+    "ai-context/CONTEXT_BUDGET.md",
+    "ai-context/plans",
+    "ai-context/maps/RETRIEVAL_INDEX.md",
+  ];
+  if (tier2Markers.some((marker) => pathExistsSafe(realRoot, marker))) return "tier2";
+  const tier1Markers = ["ai-context/STATE.md", "AGENTS.md"];
+  if (tier1Markers.some((marker) => pathExistsSafe(realRoot, marker))) return "tier1";
+  return "none";
+}
+
+export function isProtocolRepo(repoRoot) {
+  const realRoot = resolveProjectRoot(repoRoot);
+  return pathExistsSafe(realRoot, "spec/CONTEXT_PROTOCOL.md") && pathExistsSafe(realRoot, "examples/software-repo");
+}
+
+export function countLines(text) {
+  const normalized = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  if (!normalized) return 0;
+  const trimmed = normalized.endsWith("\n") ? normalized.slice(0, -1) : normalized;
+  if (!trimmed) return 0;
+  return trimmed.split("\n").length;
 }
 
 export function walkFiles(rootDir, options = {}) {
@@ -199,22 +265,27 @@ export function collectMarkdown(repoRoot) {
   }
   let totalBytes = 0;
   return markdownFiles.map((filePath) => {
-      const text = readRegularFileBounded(realRoot, filePath, DISCOVERY_LIMITS.maxFileBytes);
-      const bytes = Buffer.byteLength(text, "utf8");
-      totalBytes += bytes;
-      if (totalBytes > DISCOVERY_LIMITS.maxTotalMarkdownBytes) throw new Error(`Markdown input exceeds aggregate limit (${DISCOVERY_LIMITS.maxTotalMarkdownBytes} bytes)`);
-      return {
-        filePath,
-        relativePath: slash(path.relative(realRoot, filePath)),
-        text,
-        bytes,
-        ...parseFrontmatter(text),
-      };
-    });
+    const text = readRegularFileBounded(realRoot, filePath, DISCOVERY_LIMITS.maxFileBytes);
+    const bytes = Buffer.byteLength(text, "utf8");
+    totalBytes += bytes;
+    if (totalBytes > DISCOVERY_LIMITS.maxTotalMarkdownBytes) throw new Error(`Markdown input exceeds aggregate limit (${DISCOVERY_LIMITS.maxTotalMarkdownBytes} bytes)`);
+    return {
+      filePath,
+      relativePath: slash(path.relative(realRoot, filePath)),
+      text,
+      bytes,
+      lines: countLines(text),
+      ...parseFrontmatter(text),
+    };
+  });
 }
 
 export function isManagedDocument(doc) {
   if (doc.relativePath.startsWith("ai-context/archive/")) return false;
+  if (doc.relativePath.startsWith("templates/tier1/")) return false;
+  if (doc.relativePath.startsWith("examples/tier1-minimal/")) return false;
+  if (/^examples\/[^/]+\/AGENTS\.md$/.test(doc.relativePath)) return false;
+  if (doc.relativePath.startsWith("skills/")) return false;
   if (/\/(README)\.md$/.test(doc.relativePath)) return false;
   return doc.relativePath === "PROTOCOL.md" ||
     doc.relativePath.startsWith("ai-context/") ||

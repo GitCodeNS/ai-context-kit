@@ -1,42 +1,32 @@
 ---
-context_version: 2
+context_version: 3
 id: AICK-MAP-VALIDATION
 type: map
 status: active
 authority: canonical
 visibility: internal
-updated: 2026-08-12
+updated: 2026-12-23
 related: [AICK-PLAN-CURRENT, AICK-POLICY-BUDGET]
 ---
 
 # Validation Map
 
-## Context Contract
+## Repository & Example Gates
 
 ```powershell
-node tools/context/check.mjs --strict
+npm test
+node tools/context/sync.mjs
 node tools/context/index.mjs --check
-```
-
-Checks metadata, unique IDs, valid lifecycle values, references, startup budgets, one active plan, example completeness, and generated-index freshness.
-
-## Tool Tests
-
-```powershell
-node --test tools/context/tests/*.test.mjs
-```
-
-## Repository Hygiene
-
-```powershell
+node tools/context/check.mjs --strict
+node tools/context/check.mjs --root examples/tier1-minimal --strict --no-git
+node tools/context/check.mjs --root examples/software-repo --strict --no-git
 git diff --check
-git status --short --branch
 ```
 
-## Security
+## Security & Hygiene
 
-Executable context tools must reject paths outside the selected project root, default migration operations to dry-run, avoid network access, and never print secrets from inspected files.
+Executable context tools must reject paths outside the selected project root, keep `init` dry-run and `adopt` read-only, invoke `git` directly without a shell, avoid network access, and never print secrets from inspected files.
 
 ## Release Gate
 
-The release gate requires zero strict errors and warnings, passing tests and fixtures, no broken internal references, exactly one active plan, no unresolved template placeholders in examples, and no unauthorized Git push.
+Zero strict errors and warnings across tests, self-checks, example validations, deterministic index check, and whitespace check. No unauthorized Git commit or push.

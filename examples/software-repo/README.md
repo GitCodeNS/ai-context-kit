@@ -1,14 +1,11 @@
-# Software Repository Example
+# Software Repository Example (Tier 2)
 
-This example shows how AIContextKit can be applied to a software repository.
+This example demonstrates a **Tier 2** software repository using Context Protocol v3: root `AGENTS.md` routes supported agents into `ai-context/AI_CONTEXT.md`, `CONTEXT_BUDGET.md`, `maps/RETRIEVAL_INDEX.md`, a single managed plan in `plans/active/current-plan.md`, and concise ADRs in `decisions/`.
 
-The example is intentionally small. It demonstrates the shape of a useful local `ai-context/` folder without pretending to describe a full project.
+Validate directly from the repository root:
 
-Use it when you want an AI assistant to:
+```powershell
+node tools/context/check.mjs --root examples/software-repo --strict --no-git
+```
 
-- bind memory to a real codebase,
-- avoid broad file scans at session start,
-- preserve build and validation state,
-- hand off the next development task cleanly.
-
-Start from `ai-context/AI_CONTEXT.md`, then adapt the reading map and validation section to the real repository.
+For ~90% of smaller repositories, start with `examples/tier1-minimal/` instead.

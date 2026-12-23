@@ -1,5 +1,8 @@
 # Project AI Context
 
-Use `ai-context/AI_CONTEXT.md` as the canonical project bootstrap. Then read `ai-context/CONTEXT_BUDGET.md`, `ai-context/maps/RETRIEVAL_INDEX.md`, and the current plan when present. Retrieve only files needed by the active task.
+Read root `AGENTS.md` first — it is the single cross-tool entry point.
 
-Do not copy mutable project facts into this adapter. Update the canonical owners under `ai-context/` instead.
+- **Tier 1 projects**: also read `ai-context/STATE.md` (and `ai-context/DECISIONS.md` only when modifying architecture, storage, security, or platform boundaries).
+- **Tier 2 projects**: follow the startup read order in `AGENTS.md` (`ai-context/AI_CONTEXT.md`, `CONTEXT_BUDGET.md`, `maps/RETRIEVAL_INDEX.md`, and the active plan).
+
+Do not copy mutable project facts into this adapter. Update the canonical files under `ai-context/` instead.

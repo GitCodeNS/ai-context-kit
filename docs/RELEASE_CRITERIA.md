@@ -2,26 +2,23 @@
 
 ## Product Coherence
 
-- README, protocol, specification, templates, examples, and real paths agree.
-- The Markdown core works without Node.js or a specific AI vendor.
-- Adapters route to canonical state without duplicating mutable facts.
+- README, `PROTOCOL.md`, `spec/`, `skills/`, `templates/`, `examples/`, and real paths agree on Context Protocol v3 (`0.3.0`).
+- Tier 1 requires zero scripts and zero YAML frontmatter.
+- Tier 2 preserves backward compatibility with `context_version: 2` and `3`.
+- Adapters remain thin routing pointers without duplicating mutable project facts.
 - Public assets contain only synthetic or intentionally public data.
 
 ## Context Contract
 
-- Root project entry exists for repository dogfooding.
-- Exactly one internal active plan exists.
+- Root `AGENTS.md` exists for repository dogfooding and stays within budget.
+- Exactly one managed canonical active plan exists in `ai-context/plans/active/`.
 - Metadata IDs are unique and lifecycle values are valid.
-- Source-of-truth and precedence rules cover mutable facts.
-- Startup and AI context files remain within budget.
-- Generated indexes are reproducible and marked derived.
+- Derived index is deterministic across dates and marked non-canonical.
 
 ## Examples And Templates
 
-- Software and research examples contain every path they claim internally.
-- Examples contain no unresolved placeholders.
-- Domain documents contain binding, evidence, retrieval, failure, and safety guidance where relevant.
-- Templates explain which metadata and placeholders must be replaced after copying.
+- `examples/tier1-minimal/`, `examples/software-repo/`, and `examples/research-notes/` contain every path they claim and zero unresolved placeholders.
+- `examples/tier1-minimal/` and `examples/software-repo/` pass `tools/context/check.mjs --strict --no-git` independently.
 
 ## Tooling
 
@@ -30,23 +27,17 @@ npm test
 npm run context:sync
 npm run context:index:check
 npm run context:check
+node tools/context/check.mjs --root examples/tier1-minimal --strict --no-git
+node tools/context/check.mjs --root examples/software-repo --strict --no-git
 git diff --check
 ```
 
 All commands must pass with zero strict errors and warnings.
 
-## Security And Migration
+## Security & Git
 
-- Original pre-v2 content has a verified recovery path.
-- Initialization and adoption cannot silently overwrite existing files.
-- Write paths cannot escape the selected project root.
-- Discovery skips symbolic links and dependency/build directories.
-- Secret-pattern diagnostics do not print secret values.
-- Security review has no unresolved high-severity finding.
-
-## Git And Publication
-
-- Worktree changes match the migration scope.
-- The first local commit requires explicit user authorization.
-- GitHub push requires a separate explicit user instruction.
-- `CHANGELOG.md`, `VERSION`, license, security policy, and release report agree.
+- `init` remains dry-run and `adopt` remains read-only.
+- Write paths cannot escape the selected project root; symlinks/junctions are rejected.
+- Git staleness checks invoke `git` directly without a shell and verify repository root identity.
+- Secret-pattern diagnostics never echo secret values.
+- Commits and pushes require explicit user authorization.

@@ -2,32 +2,33 @@
 
 ```text
 AIContextKit/
-  AGENTS.md                 # this repository's Codex entry
-  README.md
-  PROTOCOL.md               # approachable universal guide
-  spec/                     # normative Context Protocol v2
-  domains/                  # public domain extensions
-  templates/                # copyable starting files
-  adapters/                 # optional host routing files
-  examples/                 # complete examples and fixtures
-  tools/context/            # optional zero-dependency tools
-  docs/                     # rationale, workflow, compatibility, release
-  ai-context/               # this repository's own working context
+  AGENTS.md                  # Root auto-loaded entry (dogfoods Tier 2)
+  README.md                  # Public positioning & quick start
+  PROTOCOL.md                # Approachable universal guide (v3)
+  spec/                      # Normative Context Protocol v3 specs & schema
+  skills/ai-context-init/    # Portable Agent Skill (setup / refresh / upgrade)
+  domains/                   # Domain-specific adaptations
+  templates/
+    tier1/                   # Zero-frontmatter Tier 1 templates (default)
+    *.template.md            # Tier 2 templates (preserved paths)
+  adapters/                  # Thin host routing files
+  examples/
+    tier1-minimal/           # Tier 1 default reference fixture
+    software-repo/           # Tier 2 software reference fixture
+    research-notes/          # Tier 2 research reference fixture
+  tools/context/             # Zero-dependency validation, adoption, and indexing
+  docs/                      # Workflow, migration, compatibility, roadmap, governance
+  ai-context/                # This repository's own Tier 2 working context
 ```
 
 ## Public And Internal Boundaries
 
-- `spec/` owns normative contracts.
-- `PROTOCOL.md` and `README.md` explain those contracts to users and assistants.
-- `domains/` extends the core without changing universal invariants.
-- `templates/` are reusable shapes and must not contain repository-local state.
-- `adapters/` improve host discovery but never own project facts.
-- `examples/` demonstrate and test behavior; they are not normative.
-- `tools/context/` is optional assurance tooling.
-- `ai-context/` controls this repository's own current work and is not a copy template.
+- `spec/` owns normative contracts; `PROTOCOL.md` and `README.md` explain them.
+- `skills/` provides portable progressive-disclosure workflows for modern agents.
+- `templates/tier1/` is the default zero-frontmatter starting point; top-level `templates/*.template.md` serve Tier 2 without breaking v2 links.
+- `adapters/` improve host discovery but never duplicate mutable project facts.
+- `examples/` demonstrate and test Tier 1 and Tier 2 contracts; they are not normative.
+- `tools/context/` is optional zero-dependency assurance tooling.
+- `ai-context/` controls this repository's own Tier 2 working context and is not a copy template.
 
-## Recommended User Project Shapes
-
-Level 0 may use only a short `ai-context/AI_CONTEXT.md`. Level 1 adds a plan, budget, retrieval index, and optional host entry. Levels 2 and 3 add metadata, source-of-truth, lifecycle, validation maps, and automated checks only when their scale justifies them.
-
-Existing context is preserved by default. Use a repair plan and migration map before any rename, move, archive, or replacement.
+Existing context is preserved by default. Use `adopt.mjs` and a clear migration plan before renaming, moving, archiving, or replacing files.
