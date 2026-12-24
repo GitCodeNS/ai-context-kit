@@ -17,7 +17,7 @@ function readPackageScripts(repoRoot) {
   const pkgPath = path.join(repoRoot, "package.json");
   if (!fs.existsSync(pkgPath)) return null;
   try {
-    const parsed = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+    const parsed = JSON.parse(fs.readFileSync(pkgPath, "utf8").replace(/^\uFEFF/, ""));
     if (!parsed || typeof parsed !== "object" || !parsed.scripts || typeof parsed.scripts !== "object") {
       return new Set();
     }

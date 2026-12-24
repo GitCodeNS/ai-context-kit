@@ -6,6 +6,17 @@ Current version: **`0.4.0`** (Context Protocol v3).
 
 > Only record what cannot be read from live code, manifests, or Git history in seconds.
 
+```text
+$ aicontext doctor --strict
+Context doctor: ISSUES FOUND
+Repository: /path/to/my-app
+Hot docs checked: 2 (path check: on)
+Findings: 3
+[ERROR] dead-npm-script: Referenced script 'npm run deploy:prod' does not exist in package.json (AGENTS.md)
+[ERROR] dead-node-script: Referenced Node script 'scripts/seed.mjs' does not exist (AGENTS.md)
+[ERROR] dead-path-ref: Referenced path 'src/auth-old.mjs' does not exist (stale or renamed?) (AGENTS.md)
+```
+
 ## Why AIContextKit?
 
 | Approach | What It Gives You | Typical Pain | AIContextKit Difference |

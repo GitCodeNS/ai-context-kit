@@ -50,6 +50,7 @@ Generated inventory. Canonical facts remain in the owners named by `ai-context/m
 | — | unclassified | — | — | — | — | `docs/COMPATIBILITY.md` |
 | — | unclassified | — | — | — | — | `docs/DESIGN_NOTES.md` |
 | — | unclassified | — | — | — | — | `docs/FEEDBACK_LOOP.md` |
+| — | unclassified | — | — | — | — | `docs/LAUNCH_POSTS.md` |
 | — | unclassified | — | — | — | — | `docs/PEER_LEARNING.md` |
 | — | unclassified | — | — | — | — | `docs/PROJECT_STRUCTURE.md` |
 | — | unclassified | — | — | — | — | `docs/REFERENCE_SCAN.md` |
