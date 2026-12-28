@@ -1,0 +1,11 @@
+{
+  "ai-context-guard": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./scripts/context-guard.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}

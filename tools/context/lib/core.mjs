@@ -343,7 +343,7 @@ export function extractMarkdownLinks(text) {
   const pattern = /\[[^\]]*\]\(([^)]+)\)/g;
   for (const match of text.matchAll(pattern)) {
     const target = match[1].trim().replace(/^<|>$/g, "").split("#", 1)[0];
-    if (!target || /^(?:https?:|mailto:|#)/i.test(target)) continue;
+    if (!target || /^(?:[a-z][a-z0-9+.-]+:|#)/i.test(target)) continue;
     links.push(target.replace(/\\/g, "/"));
   }
   return [...new Set(links)];

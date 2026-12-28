@@ -5,8 +5,8 @@ type: profile
 status: active
 authority: canonical
 visibility: internal
-updated: 2026-12-23
-related: [AICK-PLAN-CURRENT, AICK-MAP-RETRIEVAL, AICK-POLICY-BUDGET, AICK-ADR-0002]
+updated: 2026-12-28
+related: [AICK-PLAN-CURRENT, AICK-MAP-RETRIEVAL, AICK-POLICY-BUDGET, AICK-ADR-0002, AICK-ADR-0003]
 ---
 
 # AIContextKit AI Context
@@ -20,7 +20,7 @@ related: [AICK-PLAN-CURRENT, AICK-MAP-RETRIEVAL, AICK-POLICY-BUDGET, AICK-ADR-00
 
 ## Current Stage
 
-`0.4.0` upgrade (semantic `doctor`, nested `AGENTS.md` checks, unified `bin/aicontext.mjs` CLI, peer-learning radar + `ai-context-radar` skill, and focused `domains/`) is implemented locally and awaiting review and commit authorization.
+`0.4.0` upgrade (semantic `doctor`, nested `AGENTS.md` checks, unified `bin/aicontext.mjs` CLI, peer-learning radar + `ai-context-radar` skill, focused `domains/`, and Antigravity global context guard + Mode A semi-automatic handoff plugin) is implemented locally and awaiting review and commit authorization.
 
 ## Hard Constraints
 

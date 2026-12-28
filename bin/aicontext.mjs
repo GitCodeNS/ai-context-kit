@@ -18,6 +18,7 @@ const COMMANDS = {
   index: "index.mjs",
   feedback: "feedback.mjs",
   "sync-skills": "sync-skills.mjs",
+  "sync-plugin": "sync-plugin.mjs",
   radar: "radar.mjs",
 };
 
@@ -44,11 +45,13 @@ Commands:
   index         Generate or check deterministic Tier 2 CONTEXT_INDEX.md
   feedback      Local-first sanitized feedback inbox and GitHub Issue sync
   sync-skills   Dry-run / apply sync of portable skills into a target directory
+  sync-plugin   Dry-run / apply sync of the Antigravity ai-context-workflow plugin
   radar         Discover and inspect peer open-source agent context projects
 
 Examples:
   aicontext check --root . --strict
   aicontext doctor --root . --strict
+  aicontext sync-plugin --apply
   aicontext radar scan
   aicontext feedback list
 `);

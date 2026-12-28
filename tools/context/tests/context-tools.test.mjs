@@ -28,8 +28,13 @@ test("reference extraction returns unique context and specification paths", () =
   assert.deepEqual(extractContextReferences("Read `ai-context/AI_CONTEXT.md` and spec/LIFECYCLE.md."), ["ai-context/AI_CONTEXT.md", "spec/LIFECYCLE.md"]);
 });
 
-test("Markdown link extraction ignores external URLs and keeps relative targets", () => {
-  assert.deepEqual(extractMarkdownLinks("[local](../README.md) [web](https://example.com)"), ["../README.md"]);
+test("Markdown link extraction ignores external URLs and custom URI schemes while keeping relative targets", () => {
+  assert.deepEqual(
+    extractMarkdownLinks("[local](../README.md) [web](https://example.com) [conv](conversation://abc) [plugin](customization://ai-context-workflow) [mail](mailto:test@example.com) [hash](#top)"),
+    ["../README.md"],
+  );
+  // Single-letter Windows drive prefixes must NOT be silently ignored as URI schemes
+  assert.deepEqual(extractMarkdownLinks("[win](C:/temp/notes.md)"), ["C:/temp/notes.md"]);
 });
 
 test("path guard rejects traversal outside project root", () => {

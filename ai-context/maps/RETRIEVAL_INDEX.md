@@ -5,7 +5,7 @@ type: map
 status: active
 authority: canonical
 visibility: internal
-updated: 2026-12-23
+updated: 2026-12-28
 related: [AICK-BOOTSTRAP, AICK-PLAN-CURRENT]
 ---
 
@@ -26,6 +26,7 @@ related: [AICK-BOOTSTRAP, AICK-PLAN-CURRENT]
 - `spec/PRECEDENCE.md`
 - `spec/RETRIEVAL_RULES.md`
 - `ai-context/decisions/0002-two-tier-context-protocol-v3.md`
+- `ai-context/decisions/0003-antigravity-context-guard-and-handoff.md`
 
 ## Public Positioning & Migration
 
@@ -38,8 +39,10 @@ related: [AICK-BOOTSTRAP, AICK-PLAN-CURRENT]
 ## Skills, Templates, Adapters & Domains
 
 - `skills/ai-context-init/SKILL.md`
+- `skills/ai-context-handoff/SKILL.md`
 - `skills/ai-context-feedback/SKILL.md`
 - `skills/ai-context-radar/SKILL.md`
+- `docs/CONTEXT_GUARD_AND_HANDOFF.md`
 - `docs/FEEDBACK_LOOP.md`
 - `docs/PEER_LEARNING.md`
 - `templates/tier1/` or specific Tier 2 file under `templates/`

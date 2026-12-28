@@ -9,7 +9,7 @@ AIContextKit v3 is built around **low-friction Tier 1 defaults** and **modern ag
 3. Keep only non-obvious constraints, environment gotchas, decision rationale, and current state. Do **not** copy directory trees or commit diaries.
 4. Overwrite `ai-context/STATE.md` in place whenever phase, baseline, next step, or blockers change.
 
-For hosts that auto-load `AGENTS.md` (Antigravity, Codex, Cursor, Windsurf), no manual startup prompt is needed.
+For hosts that auto-load `AGENTS.md` (Antigravity, Codex, Cursor, Windsurf), no manual startup prompt is needed. On Antigravity, you can also sync the optional global plugin (`node bin/aicontext.mjs sync-plugin --apply`) for automatic window capacity alerts and Mode A semi-automatic handoff — see [`docs/CONTEXT_GUARD_AND_HANDOFF.md`](CONTEXT_GUARD_AND_HANDOFF.md).
 
 ## Upgrading To Tier 2
 

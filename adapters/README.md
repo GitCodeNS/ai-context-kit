@@ -7,6 +7,7 @@ Modern AI coding agents load repository instructions automatically and support o
 
 Host-specific adapter templates:
 
+- `antigravity/ai-context-workflow/`: full Antigravity global plugin bundle (`plugin.json`, `hooks.json`, `scripts/context-guard.mjs`, `rules/AGENTS.md`) synced via `node bin/aicontext.mjs sync-plugin --apply`.
 - `codex/AGENTS.md.template`: cross-tool root `AGENTS.md` routing template (Tier 1 & Tier 2 variants).
 - `claude/CLAUDE.md.template`: thin pointer for Claude Code routing to `AGENTS.md` and `ai-context/`.
 - `cursor/aicontextkit.mdc.template`: thin Cursor project rule routing to `AGENTS.md` and `ai-context/`.

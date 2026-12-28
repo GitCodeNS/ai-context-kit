@@ -4,7 +4,7 @@ AIContextKit's Markdown core is vendor-neutral. Modern hosts automatically disco
 
 | Host | Entry Adapter | Skill Support | Canonical State |
 | --- | --- | --- | --- |
-| Antigravity | Root `AGENTS.md` (auto-loaded) | `.agents/skills/` / plugins (`skills/ai-context-init/SKILL.md`) | `ai-context/` |
+| Antigravity | Root `AGENTS.md` + optional global plugin (`adapters/antigravity/ai-context-workflow/`) | `.agents/skills/` / global plugins (`ai-context-init`, `ai-context-handoff`, `ai-context-feedback`, `ai-context-radar`) + `PreInvocation` guard | `ai-context/` |
 | Codex | Root `AGENTS.md` (`adapters/codex/AGENTS.md.template`) | `.agents/skills/` | `ai-context/` |
 | Claude Code | `CLAUDE.md` (`adapters/claude/CLAUDE.md.template`, routes to `AGENTS.md`) | Skills / slash workflows | `ai-context/` |
 | Cursor | `.cursor/rules/` (`adapters/cursor/aicontextkit.mdc.template`, routes to `AGENTS.md`) | Project rules | `ai-context/` |

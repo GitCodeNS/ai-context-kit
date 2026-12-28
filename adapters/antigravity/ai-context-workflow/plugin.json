@@ -1,0 +1,11 @@
+{
+  "name": "ai-context-workflow",
+  "displayName": "AI Context Workflow",
+  "description": "Two-tier engineering context convention (AGENTS.md + lightweight ai-context/STATE.md & DECISIONS.md) with global window context guard and Mode A semi-automatic session handoff.",
+  "version": "1.1.0",
+  "suggestedPrompts": [
+    "为当前项目初始化轻量版 AGENTS.md 和 ai-context/STATE.md",
+    "根据最新代码进展同步更新 ai-context/STATE.md 和 DECISIONS.md",
+    "帮我交接当前窗口并准备好精简接力指令"
+  ]
+}

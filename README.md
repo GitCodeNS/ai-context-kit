@@ -44,6 +44,7 @@ node bin/aicontext.mjs doctor --root . --strict    # Dead file paths & missing n
 node bin/aicontext.mjs init --root .               # Dry-run planner (Tier 1 default; --tier 2 optional)
 node bin/aicontext.mjs adopt --root .              # Read-only analysis of existing context
 node bin/aicontext.mjs sync-skills --target .agents/skills --apply
+node bin/aicontext.mjs sync-plugin --apply          # Antigravity global guard + Mode A handoff plugin
 ```
 
 Wire validation directly into your existing `test` script or CI instead of relying on manual memory:
@@ -68,8 +69,8 @@ Or copy the zero-frontmatter templates directly from [`templates/tier1/`](templa
 - [Universal guide](PROTOCOL.md) | [Normative Context Protocol v3](spec/CONTEXT_PROTOCOL.md)
 - [Tier 1 → Tier 2 Migration](docs/TIER1_TO_TIER2_MIGRATION.md)
 - [User workflow](docs/USER_WORKFLOW.md) | [Platform compatibility](docs/COMPATIBILITY.md)
-- [Portable Skills](skills/ai-context-init/SKILL.md) (`ai-context-init`, [`ai-context-feedback`](skills/ai-context-feedback/SKILL.md), [`ai-context-radar`](skills/ai-context-radar/SKILL.md))
-- [Feedback Loop](docs/FEEDBACK_LOOP.md) | [Peer Learning Radar](docs/PEER_LEARNING.md)
+- [Portable Skills](skills/ai-context-init/SKILL.md) (`ai-context-init`, [`ai-context-handoff`](skills/ai-context-handoff/SKILL.md), [`ai-context-feedback`](skills/ai-context-feedback/SKILL.md), [`ai-context-radar`](skills/ai-context-radar/SKILL.md))
+- [Context Guard & Mode A Handoff](docs/CONTEXT_GUARD_AND_HANDOFF.md) | [Feedback Loop](docs/FEEDBACK_LOOP.md) | [Peer Learning Radar](docs/PEER_LEARNING.md)
 - [Examples](examples/) (`tier1-minimal/` vs `software-repo/` vs `research-notes/`)
 - [Active Domains](domains/README.md) (`software-development`, `research-academic`)
 - [Context Tools](tools/context/README.md)

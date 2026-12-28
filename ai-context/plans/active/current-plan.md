@@ -5,8 +5,8 @@ type: plan
 status: active
 authority: canonical
 visibility: internal
-updated: 2026-12-23
-related: [AICK-BOOTSTRAP, AICK-ADR-0002, AICK-SPEC-PROTOCOL]
+updated: 2026-12-28
+related: [AICK-BOOTSTRAP, AICK-ADR-0002, AICK-ADR-0003, AICK-SPEC-PROTOCOL]
 ---
 
 # Context Protocol v3 (`0.4.0`) Maintenance & Release
@@ -23,6 +23,7 @@ Keep the focused Context Protocol v3 (`0.4.0`) toolkit (two-tier protocol, seman
   - Unified zero-install CLI (`bin/aicontext.mjs` / `aick`).
   - Selective peer-learning radar (`tools/context/radar.mjs`, `skills/ai-context-radar/SKILL.md`, `.github/workflows/peer-radar.yml`, `docs/PEER_LEARNING.md`).
   - Focused `domains/` (`software-development`, `research-academic`); archived 6 unmaintained vertical profiles under `ai-context/archive/domains/`.
+  - Antigravity global window context guard & Mode A semi-automatic handoff (`adapters/antigravity/ai-context-workflow/`, `skills/ai-context-handoff/SKILL.md`, `tools/context/sync-plugin.mjs`, `docs/CONTEXT_GUARD_AND_HANDOFF.md`, `tools/context/tests/context-guard.test.mjs`) and custom URI scheme support in `extractMarkdownLinks`.
 - Local commit/push for `0.4.0`: awaiting explicit user authorization.
 
 ## Next Actions
