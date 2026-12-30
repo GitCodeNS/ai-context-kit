@@ -36,6 +36,27 @@ function parsePositiveInt(raw, flag) {
   return value;
 }
 
+function validateGitBase(raw) {
+  if (typeof raw !== "string") {
+    throw new Error("Invalid value for --base: expected a Git revision");
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new Error("Invalid value for --base: expected a non-empty Git revision");
+  }
+  if (trimmed.startsWith("-")) {
+    throw new Error(`Invalid value for --base: revision must not start with '-' (got '${trimmed}')`);
+  }
+  if (/[\s\0]/.test(trimmed)) {
+    throw new Error("Invalid value for --base: revision must not contain whitespace or NUL characters");
+  }
+  return trimmed;
+}
+
+export function parseBaseRef(raw) {
+  return validateGitBase(raw);
+}
+
 export function parseArgs(argv) {
   const args = {
     root: process.cwd(),
@@ -43,6 +64,8 @@ export function parseArgs(argv) {
     strict: false,
     check: false,
     apply: false,
+    changed: false,
+    base: null,
     tier: null,
     self: false,
     noGit: false,
@@ -58,6 +81,9 @@ export function parseArgs(argv) {
     else if (value === "--strict") args.strict = true;
     else if (value === "--check") args.check = true;
     else if (value === "--apply") args.apply = true;
+    else if (value === "--changed") args.changed = true;
+    else if (value === "--base") args.base = validateGitBase(argv[++index]);
+    else if (value.startsWith("--base=")) args.base = validateGitBase(value.slice("--base=".length));
     else if (value === "--self") args.self = true;
     else if (value === "--no-git") args.noGit = true;
     else if (value === "--no-doctor") args.noDoctor = true;

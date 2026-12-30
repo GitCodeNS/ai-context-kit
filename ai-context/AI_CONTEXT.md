@@ -5,7 +5,7 @@ type: profile
 status: active
 authority: canonical
 visibility: internal
-updated: 2026-12-28
+updated: 2026-12-29
 related: [AICK-PLAN-CURRENT, AICK-MAP-RETRIEVAL, AICK-POLICY-BUDGET, AICK-ADR-0002, AICK-ADR-0003]
 ---
 
@@ -20,7 +20,7 @@ related: [AICK-PLAN-CURRENT, AICK-MAP-RETRIEVAL, AICK-POLICY-BUDGET, AICK-ADR-00
 
 ## Current Stage
 
-`0.4.0` upgrade (semantic `doctor`, nested `AGENTS.md` checks, unified `bin/aicontext.mjs` CLI, peer-learning radar + `ai-context-radar` skill, focused `domains/`, and Antigravity global context guard + Mode A semi-automatic handoff plugin) is implemented locally and awaiting review and commit authorization.
+`0.4.0` baseline (`d71ed5d`, `61c56b4`, `87b76ca`) is pushed to `origin/main`. **Phases 1–3** of the post-`ponytail`-review plan (Windows hook hardening + `plugin.json` `1.1.1` + `repo-invariants.test.mjs`, revisit-trigger convention + `README.md` scope/footprint + `COMPATIBILITY.md` L1/L2/L3 matrix, `doctor --changed` + read-only stdout `aicontext map`) are complete and passed independent read-only QA (`VERDICT: PASS`).
 
 ## Hard Constraints
 

@@ -30,7 +30,7 @@
     "context:radar": "node tools/context/radar.mjs",
     "skills:sync": "node tools/context/sync-skills.mjs",
     "plugin:sync": "node tools/context/sync-plugin.mjs",
-    "test": "node --test tools/context/tests/context-tools.test.mjs tools/context/tests/fixture-contracts.test.mjs tools/context/tests/feedback-tools.test.mjs tools/context/tests/doctor-and-radar.test.mjs tools/context/tests/context-guard.test.mjs"
+    "test": "node --test tools/context/tests/context-tools.test.mjs tools/context/tests/fixture-contracts.test.mjs tools/context/tests/feedback-tools.test.mjs tools/context/tests/doctor-and-radar.test.mjs tools/context/tests/context-guard.test.mjs tools/context/tests/repo-invariants.test.mjs"
   },
   "engines": {
     "node": ">=20"

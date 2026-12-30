@@ -12,6 +12,8 @@ export const DEFAULT_DETECT_COMPACTION = true;
 const MAX_STATE_ENTRIES = 200;
 const FULL_SCAN_MAX_BYTES = 2 * 1024 * 1024; // 2 MiB
 const TAIL_SCAN_BYTES = 512 * 1024; // 512 KiB
+const MAX_STDIN_BYTES = 1024 * 1024; // 1 MiB
+const DEFAULT_STDIN_TIMEOUT_MS = 1000;
 const COMPACTION_EVENT_PATTERN = /(?:compact|compaction|summariz|context_summary|conversation_summary|checkpoint_summary|truncate_history|context_trim)/i;
 
 function parsePositiveInt(value, fallback) {
@@ -188,18 +190,61 @@ function readState(stateFilePath) {
   return { conversations: { ...parsed.conversations } };
 }
 
+function isSymlinkPath(targetPath) {
+  try {
+    return fs.lstatSync(targetPath).isSymbolicLink();
+  } catch (error) {
+    if (error && error.code === "ENOENT") return false;
+    return true;
+  }
+}
+
 function writeState(stateFilePath, state) {
   if (!stateFilePath) return;
+  let tmpPath = null;
+  let tmpCreated = false;
   try {
+    const stateDir = path.dirname(stateFilePath);
+    const artifactDir = path.dirname(stateDir);
+    if (isSymlinkPath(artifactDir) || isSymlinkPath(stateDir) || isSymlinkPath(stateFilePath)) {
+      return;
+    }
     const entries = Object.entries(state.conversations);
     if (entries.length > MAX_STATE_ENTRIES) {
       entries.sort((a, b) => String(a[1]?.lastUpdated || "").localeCompare(String(b[1]?.lastUpdated || "")));
       state.conversations = Object.fromEntries(entries.slice(entries.length - MAX_STATE_ENTRIES));
     }
-    fs.mkdirSync(path.dirname(stateFilePath), { recursive: true });
-    fs.writeFileSync(stateFilePath, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+    fs.mkdirSync(stateDir, { recursive: true });
+    const artifactStat = fs.lstatSync(artifactDir);
+    const dirStat = fs.lstatSync(stateDir);
+    if (
+      artifactStat.isSymbolicLink() || !artifactStat.isDirectory() ||
+      dirStat.isSymbolicLink() || !dirStat.isDirectory()
+    ) {
+      return;
+    }
+    try {
+      const targetStat = fs.lstatSync(stateFilePath);
+      if (targetStat.isSymbolicLink() || !targetStat.isFile()) return;
+    } catch (error) {
+      if (!error || error.code !== "ENOENT") return;
+    }
+    const nonce = Math.random().toString(36).slice(2, 8);
+    tmpPath = `${stateFilePath}.${process.pid}.${nonce}.tmp`;
+    fs.writeFileSync(tmpPath, `${JSON.stringify(state, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+    tmpCreated = true;
+    fs.renameSync(tmpPath, stateFilePath);
+    tmpCreated = false;
   } catch {
     // fail-open: never block conversation on state write error
+  } finally {
+    if (tmpCreated && tmpPath) {
+      try {
+        fs.unlinkSync(tmpPath);
+      } catch {
+        // ignore temp cleanup errors
+      }
+    }
   }
 }
 
@@ -325,27 +370,67 @@ export function evaluatePreInvocation(payload, options = {}) {
   }
 }
 
-async function readStdin() {
-  const chunks = [];
-  for await (const chunk of process.stdin) {
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString("utf8");
+function readStdinWithTimeout(timeoutMs) {
+  return new Promise((resolve) => {
+    const chunks = [];
+    let totalBytes = 0;
+    let settled = false;
+    const finish = (timedOut, overflowed = false) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      process.stdin.pause();
+      if (timedOut || overflowed) {
+        try {
+          process.stdin.destroy();
+        } catch {
+          // ignore destroy errors
+        }
+      }
+      resolve({
+        raw: overflowed ? "" : Buffer.concat(chunks).toString("utf8"),
+        timedOut,
+      });
+    };
+    const timer = setTimeout(() => finish(true), timeoutMs);
+    process.stdin.on("data", (chunk) => {
+      if (settled) return;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), "utf8");
+      totalBytes += buf.length;
+      if (totalBytes > MAX_STDIN_BYTES) {
+        finish(false, true);
+        return;
+      }
+      chunks.push(buf);
+    });
+    process.stdin.on("end", () => finish(false));
+    process.stdin.on("error", () => finish(false));
+    process.stdin.resume();
+  });
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   try {
-    const raw = await readStdin();
-    const trimmed = raw.trim();
+    const timeoutMs = parsePositiveInt(process.env.AI_CONTEXT_GUARD_STDIN_TIMEOUT_MS, DEFAULT_STDIN_TIMEOUT_MS);
+    const { raw, timedOut } = await readStdinWithTimeout(timeoutMs);
+    const trimmed = raw.replace(/^\uFEFF/, "").trim();
     if (!trimmed) {
       process.stdout.write("{}\n");
       process.exit(0);
     }
-    const payload = JSON.parse(trimmed);
+    let payload;
+    try {
+      payload = JSON.parse(trimmed);
+    } catch {
+      process.stdout.write("{}\n");
+      process.exit(0);
+    }
     const result = evaluatePreInvocation(payload);
     process.stdout.write(`${JSON.stringify(result)}\n`);
+    if (timedOut) process.exit(0);
   } catch {
     process.stdout.write("{}\n");
+    process.exit(0);
   }
 }

@@ -5,7 +5,7 @@
 ## 包含内容
 
 - **`rules/AGENTS.md`**：全局常驻规则，定义两档制分层、会话启动读取习惯、低摩擦更新时机与模式 A 半自动交接行为。
-- **`hooks.json` + `scripts/context-guard.mjs`**：零依赖跨平台 `PreInvocation` 上下文检测 Hook（仅在 `invocationNum === 0` 运行，5 秒超时，异常一律 fail-open 返回 `{}`，按 `conversationId` 在 `artifactDirectoryPath/scratch/.context_guard_state.json` 去重）。
+- **`hooks.json` + `scripts/context-guard.mjs`**：零依赖跨平台 `PreInvocation` 上下文检测 Hook（仅在 `invocationNum === 0` 运行，外层 `hooks.json` 超时 5 秒，脚本内建 stdin EOF 兜底超时与 1 MiB 上限，异常一律 fail-open 返回 `{}`，按 `conversationId` 在 `artifactDirectoryPath/scratch/.context_guard_state.json` 去重）。
 - **`skills/ai-context-init/SKILL.md`**：初始化、刷新或评估 Tier 1 → Tier 2 升级。
 - **`skills/ai-context-handoff/SKILL.md`**：模式 A 半自动交接流程及调用 `ConversationService/CreateConversation` 代开接力新窗口。
 - **`skills/ai-context-feedback/SKILL.md`**：本地优先的经验脱敏收集与 GitHub Issue 同步。
@@ -24,6 +24,7 @@
 - `AI_CONTEXT_GUARD_WARN_BYTES`、`AI_CONTEXT_GUARD_WARN_STEPS`
 - `AI_CONTEXT_GUARD_HANDOFF_BYTES`、`AI_CONTEXT_GUARD_HANDOFF_STEPS`
 - `AI_CONTEXT_GUARD_DETECT_COMPACTION`
+- `AI_CONTEXT_GUARD_STDIN_TIMEOUT_MS`（默认 `1000` ms，正整数；防止宿主未关闭 stdin EOF 时 Hook 挂起，需小于 `hooks.json` 外层 5 秒超时）
 
 ## 管理方式
 

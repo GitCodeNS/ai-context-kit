@@ -23,7 +23,7 @@ Findings: 3
 | --- | --- | --- | --- |
 | **Bare `AGENTS.md`** | Static build rules & style | No living state, no staleness check | Adds overwrite-in-place `STATE.md` + semantic `doctor` |
 | **6-File Memory Bank** | Structured Markdown memory | Heavy on small repos; rots silently | **Two-tier split** (Tier 1 zero-frontmatter default) |
-| **Spec-Driven Pipelines** (`spec-kit` / `OpenSpec`) | Great feature立项 workflows | Heavy for everyday bugfixes | Complementary: owns durable implicit repo contracts |
+| **Spec-Driven Pipelines** (`spec-kit` / `OpenSpec`) | Great feature-spec workflows | Heavy for everyday bugfixes | Complementary: owns durable implicit repo contracts |
 | **Runtime Memory Servers** (`Mem0` / `Letta`) | Vector DB & auto-recall | Hard to review/version in Git | **Git-native, zero-dependency, human-auditable** |
 
 ## Two-Tier Protocol
@@ -35,12 +35,42 @@ Findings: 3
 
 For **monorepos**, keep root `AGENTS.md` focused on global invariants and add short nested `packages/*/AGENTS.md` files (≤ 60 lines / 2 KiB warning) for package-specific gotchas.
 
+## When To Use / Skip
+
+- **Use AIContextKit when**:
+  - A repo spans multiple sessions or agents and implicit invariants, platform gotchas, or active phase drift over time.
+  - You want Git-native, human-auditable Markdown context with zero runtime services, vector databases, or vendor lock-in.
+  - You want lightweight drift checks (`check` / `doctor`) wired into existing tests or CI instead of relying on memory.
+- **Skip (or pair with a different tool) when**:
+  - Building a throwaway script or single-file prototype that fits comfortably in one prompt.
+  - You need automatic semantic/vector recall across large unstructured chat archives (consider runtime memory servers such as Mem0 or Letta).
+  - You want coding-persona rules (e.g., YAGNI style prompts), PR polling workflows, or host telemetry dashboards — those are intentionally out of scope.
+  - You want a full committed directory tree (`REPO_MAP` / repo packing): AIContextKit routes by intent and authoritative owners instead.
+
+## Footprint (Measured Locally)
+
+Measured on this repository (`2026-12-29`, LF line endings, UTF-8; CLI latency sampled on Windows / Node `v24.15.0`):
+
+| Surface | Files | Lines | Bytes | Budget / Loading |
+| --- | ---: | ---: | ---: | --- |
+| Runtime / optional / peer npm deps | — | — | `0` | Zero-dependency (`node:*` only for CLI) |
+| Tier 1 starter templates (`templates/tier1/`) | 3 | 54 | 1,577 | Zero frontmatter; `AGENTS` ≤ 100L, `STATE` ≤ 80L |
+| Tier 1 example (`examples/tier1-minimal/`, 3 context files) | 3 | 62 | 3,470 | Always-on + on-demand `STATE` / `DECISIONS` |
+| Tier 2 startup packet (4 files in `ai-context/`) | 4 | 215 | 9,031 | Per `CONTEXT_BUDGET.md` (excl. root `AGENTS.md`) |
+| Tier 2 startup + root `AGENTS.md` (this repo, `BOOT_PATHS`) | 5 | 239 | 10,009 | 24 KiB warning / 32 KiB hard limit; `AGENTS.md`: 2 / 4 KiB |
+| `skills/ai-context-init/SKILL.md` | 1 | 107 | 4,135 | Loaded on demand only |
+| `adapters/antigravity/ai-context-workflow/scripts/context-guard.mjs` | 1 | 436 | 16,933 | Not injected into prompt; runs at `invocationNum === 0` |
+
+Local CLI sample (this repo): `node bin/aicontext.mjs check --strict` ≈ `2.8 s`, `node bin/aicontext.mjs doctor --strict` ≈ `1.2 s` (Markdown core works without Node.js).
+
 ## Quick Start (Unified CLI & `npx`)
 
 ```powershell
 # Run directly with npx or from a local clone via bin/aicontext.mjs
 node bin/aicontext.mjs check --root . --strict     # Tier auto-detect, budgets, links, nested AGENTS, drift
 node bin/aicontext.mjs doctor --root . --strict    # Dead file paths & missing npm/node commands
+node bin/aicontext.mjs doctor --root . --changed --strict  # Also catch deleted/renamed Git refs
+node bin/aicontext.mjs map --root .                # Read-only stdout export map (budget-capped, never writes)
 node bin/aicontext.mjs init --root .               # Dry-run planner (Tier 1 default; --tier 2 optional)
 node bin/aicontext.mjs adopt --root .              # Read-only analysis of existing context
 node bin/aicontext.mjs sync-skills --target .agents/skills --apply
@@ -85,6 +115,7 @@ AIContextKit/
   spec/                      # Normative Context Protocol v3 specs & schema
   skills/
     ai-context-init/         # Setup / refresh / Tier 1→2 evaluation
+    ai-context-handoff/      # Mode A semi-automatic session handoff
     ai-context-feedback/     # Local-first lesson capture & Issue sync
     ai-context-radar/        # Selective peer open-source evaluation
   templates/
@@ -93,7 +124,7 @@ AIContextKit/
   adapters/                  # Thin host routing adapters (Codex, Claude, Cursor, generic)
   domains/                   # Active core domains (software-development, research-academic)
   examples/                  # Validated Tier 1 & Tier 2 fixtures
-  tools/context/             # check, doctor, status, init, adopt, index, feedback, radar
+  tools/context/             # check, doctor, map, status, init, adopt, index, feedback, radar
   docs/                      # Workflow, migration, feedback loop, peer learning, governance
   ai-context/                # This repository's own Tier 2 working context & archives
 ```

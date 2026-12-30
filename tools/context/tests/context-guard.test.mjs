@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -375,5 +375,151 @@ test("syncPlugin supports dry-run and idempotent apply including hooks, script, 
     assert.ok(second.actions.every((item) => item.status === "unchanged"));
   } finally {
     fs.rmSync(targetDir, { recursive: true, force: true });
+  }
+});
+
+test("context-guard CLI strips UTF-8 BOM from stdin JSON", () => {
+  const dir = makeTempDir("aick-guard-bom-");
+  try {
+    const transcriptPath = path.join(dir, "warn.jsonl");
+    writeTranscript(transcriptPath, DEFAULT_WARN_BYTES + 16);
+    const payload = {
+      conversationId: "conv-bom",
+      invocationNum: 0,
+      initialNumSteps: 5,
+      transcriptPath,
+      artifactDirectoryPath: dir,
+    };
+    const stdout = execFileSync(process.execPath, [GUARD_SCRIPT], {
+      input: `\uFEFF${JSON.stringify(payload)}`,
+      encoding: "utf8",
+    });
+    const parsed = JSON.parse(stdout);
+    assert.ok(parsed.injectSteps);
+    assert.equal(parsed.injectSteps[0].systemMessage.systemMessage, "");
+    assert.match(parsed.injectSteps[0].systemMessage.metadata.user_markdown, /黄线/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("context-guard CLI fails open without hanging when stdin never sends EOF", async () => {
+  const start = Date.now();
+  const result = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [GUARD_SCRIPT], {
+      env: { ...process.env, AI_CONTEXT_GUARD_STDIN_TIMEOUT_MS: "150" },
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => { stdout += chunk.toString("utf8"); });
+    child.stderr.on("data", (chunk) => { stderr += chunk.toString("utf8"); });
+    child.on("error", reject);
+    child.on("close", (code) => resolve({ code, stdout, stderr }));
+    // Intentionally keep stdin open and send partial non-JSON payload
+    child.stdin.write("{\"partial\":");
+  });
+  const elapsedMs = Date.now() - start;
+  assert.equal(result.code, 0);
+  assert.equal(result.stderr, "");
+  assert.deepEqual(JSON.parse(result.stdout), {});
+  assert.ok(elapsedMs < 3000, `Expected timeout fallback well before 3s, got ${elapsedMs}ms`);
+});
+
+test("context-guard writes state atomically, cleans up on failure, and refuses symlink/junction targets", (t) => {
+  const dir = makeTempDir("aick-guard-atomic-");
+  const outsideDir = makeTempDir("aick-guard-outside-");
+  try {
+    const warnPath = path.join(dir, "warn.jsonl");
+    writeTranscript(warnPath, DEFAULT_WARN_BYTES + 10);
+    evaluatePreInvocation({
+      conversationId: "conv-atomic",
+      invocationNum: 0,
+      initialNumSteps: 1,
+      transcriptPath: warnPath,
+      artifactDirectoryPath: dir,
+    });
+    const scratchDir = path.join(dir, "scratch");
+    const scratchFiles = fs.readdirSync(scratchDir);
+    assert.deepEqual(scratchFiles, [".context_guard_state.json"]);
+
+    // Failure path: pre-existing directory at state file path leaves no temp files
+    const failArtifacts = path.join(dir, "fail-artifacts");
+    const failScratch = path.join(failArtifacts, "scratch");
+    fs.mkdirSync(path.join(failScratch, ".context_guard_state.json"), { recursive: true });
+    evaluatePreInvocation({
+      conversationId: "conv-fail-dir",
+      invocationNum: 0,
+      initialNumSteps: 1,
+      transcriptPath: warnPath,
+      artifactDirectoryPath: failArtifacts,
+    });
+    assert.deepEqual(fs.readdirSync(failScratch), [".context_guard_state.json"]);
+
+    // BOM-only and BOM + invalid JSON fail open cleanly
+    for (const input of ["\uFEFF", "\uFEFF{bad json"]) {
+      const stdout = execFileSync(process.execPath, [GUARD_SCRIPT], { input, encoding: "utf8" });
+      assert.deepEqual(JSON.parse(stdout), {});
+    }
+
+    // Directory junction check (works without admin rights on Windows)
+    const linkType = process.platform === "win32" ? "junction" : "dir";
+    const linkedArtifactDir = path.join(dir, "linked-artifact-root");
+    const parentWithLinkedScratch = path.join(dir, "parent-linked-scratch");
+    fs.mkdirSync(parentWithLinkedScratch, { recursive: true });
+    let junctionsCreated = false;
+    try {
+      fs.symlinkSync(outsideDir, linkedArtifactDir, linkType);
+      fs.symlinkSync(outsideDir, path.join(parentWithLinkedScratch, "scratch"), linkType);
+      junctionsCreated = true;
+    } catch (error) {
+      if (!["EPERM", "EACCES", "ENOSYS"].includes(error.code)) throw error;
+    }
+    if (junctionsCreated) {
+      evaluatePreInvocation({
+        conversationId: "conv-junction-artifact",
+        invocationNum: 0,
+        initialNumSteps: 1,
+        transcriptPath: warnPath,
+        artifactDirectoryPath: linkedArtifactDir,
+      });
+      evaluatePreInvocation({
+        conversationId: "conv-junction-scratch",
+        invocationNum: 0,
+        initialNumSteps: 1,
+        transcriptPath: warnPath,
+        artifactDirectoryPath: parentWithLinkedScratch,
+      });
+      assert.deepEqual(fs.readdirSync(outsideDir), []);
+    }
+
+    // File symlink check (may require elevated rights on Windows)
+    const outsideTarget = path.join(outsideDir, "victim.json");
+    fs.writeFileSync(outsideTarget, "UNTOUCHED\n", "utf8");
+    const linkFileArtifactDir = path.join(dir, "linked-file-artifacts");
+    const linkFileScratchDir = path.join(linkFileArtifactDir, "scratch");
+    fs.mkdirSync(linkFileScratchDir, { recursive: true });
+    const linkedStatePath = path.join(linkFileScratchDir, ".context_guard_state.json");
+    try {
+      fs.symlinkSync(outsideTarget, linkedStatePath, "file");
+    } catch (error) {
+      if (["EPERM", "EACCES", "ENOSYS"].includes(error.code)) {
+        if (!junctionsCreated) return t.skip("Platform does not permit symlink or junction creation");
+        return;
+      }
+      throw error;
+    }
+
+    evaluatePreInvocation({
+      conversationId: "conv-symlink",
+      invocationNum: 0,
+      initialNumSteps: 1,
+      transcriptPath: warnPath,
+      artifactDirectoryPath: linkFileArtifactDir,
+    });
+    assert.equal(fs.readFileSync(outsideTarget, "utf8"), "UNTOUCHED\n");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(outsideDir, { recursive: true, force: true });
   }
 });

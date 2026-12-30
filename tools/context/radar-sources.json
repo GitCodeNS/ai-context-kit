@@ -19,6 +19,10 @@
     {
       "repo": "mem0ai/mem0",
       "focus": "Structured memory lifecycle ideas (without importing runtime server complexity)"
+    },
+    {
+      "repo": "DietrichGebert/ponytail",
+      "focus": "Cross-host packaging, Windows hook resilience, and codebase map heuristics (do not import coding-persona rules or UI band)"
     }
   ],
   "queries": [

@@ -11,6 +11,7 @@ const TOOLS_DIR = path.join(REPO_ROOT, "tools", "context");
 const COMMANDS = {
   check: "check.mjs",
   doctor: "doctor.mjs",
+  map: "map.mjs",
   status: "status.mjs",
   init: "init.mjs",
   adopt: "adopt.mjs",
@@ -37,7 +38,8 @@ Usage:
 
 Commands:
   check         Validate Tier 1 or Tier 2 context health, budgets, links, and drift
-  doctor        Verify hot docs for dead file paths and missing npm/node commands
+  doctor        Verify hot docs for dead file paths, missing commands, and --changed deleted/renamed refs
+  map           Read-only stdout export map (heuristic, budget-capped, never writes files)
   status        Compact summary of detected tier and context health
   init          Dry-run planner for Tier 1 (default) or Tier 2 context files
   adopt         Read-only analysis of existing context structures

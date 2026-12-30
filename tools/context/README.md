@@ -5,7 +5,7 @@ type: policy
 status: active
 authority: canonical
 visibility: public
-updated: 2026-12-23
+updated: 2026-12-29
 related: [AICK-SPEC-PROTOCOL, AICK-MAP-VALIDATION]
 ---
 
@@ -37,8 +37,10 @@ node tools/context/feedback.mjs sync [--apply]
 node tools/context/sync-skills.mjs --target <skills-dir> [--apply]
 node tools/context/sync-plugin.mjs [--target <plugin-dir>] [--apply]
 
-# Semantic anti-rot doctor & selective peer-learning radar
+# Semantic anti-rot doctor, read-only export map & selective peer-learning radar
 node bin/aicontext.mjs doctor --root <project> --strict
+node bin/aicontext.mjs doctor --root <project> --changed [--base <ref>] --strict
+node bin/aicontext.mjs map --root <project> [--max-bytes 8192] [--max-files 200] [--json]
 node bin/aicontext.mjs radar scan
 node bin/aicontext.mjs radar inspect <owner/repo>
 ```
@@ -50,6 +52,7 @@ node bin/aicontext.mjs radar inspect <owner/repo>
 - `--no-git`: disable the optional Git staleness warning.
 - `--stale-days <n>`: days canonical state may lag non-context commits before warning (default `30`).
 - `--stale-commits <n>`: non-context commits since last state update required to trigger the staleness warning (default `10`).
+- `--changed` / `--base <ref>` (`doctor` only): cross-check deleted and renamed Git paths against hot docs and emit `stale-changed-ref`; `--base` rejects leading `-` (option injection) and gracefully degrades outside Git.
 
 ## Integrate Into Existing Workflows
 
@@ -67,6 +70,7 @@ Instead of relying on manual memory, wire checks into your existing `test` scrip
 
 - `init` is dry-run only; automatic apply is intentionally disabled.
 - `adopt` is read-only and never modifies files.
+- `map` is strictly read-only stdout (explicitly rejects `--write`, `--apply`, `--output`, `-o`), enforces byte/file caps, skips symlinks/junctions, and is never injected into `context-guard.mjs`.
 - All discovery/read helpers reject path traversal, symlinks/junctions, and oversized files.
 - Git staleness checks invoke `git` directly via `execFileSync` (no shell) and verify the Git root matches the target project root.
 - Index updates require an existing, non-linked `ai-context/maps/CONTEXT_INDEX.md` carrying the generator marker.

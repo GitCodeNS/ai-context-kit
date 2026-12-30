@@ -6,3 +6,4 @@ Record only high-impact architecture, protocol, storage, security, or platform t
 - **Decision**: <one-line choice>
 - **Reason**: <context and motivation>
 - **Constraint**: <boundary or side effect future changes must respect>
+- **Revisit trigger** *(optional)*: <ceiling, metric, or event that warrants re-evaluating this decision>

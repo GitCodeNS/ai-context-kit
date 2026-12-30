@@ -174,6 +174,26 @@ AIContextKit direction:
 - Borrow the idea of small typed memories through Markdown sections and indexes.
 - Leave automation hooks, search, and MCP integrations as future work.
 
+## Ponytail
+
+Reference:
+- `https://github.com/DietrichGebert/ponytail`
+
+Observed idea:
+- Focuses on output-side coding behavior ("minimal complete change" / YAGNI) rather than cross-session project context governance — strongly complementary to AIContextKit rather than a direct competitor.
+- Ships battle-tested Windows hook hardening (ref'd stdin timeout fallback against swallowed EOF, UTF-8 BOM stripping, atomic temp-file renames), canary invariant checks for cross-file rules, independent release-tag version checks, explicit revisit triggers (`shortcut: <ceiling>, <upgrade>`), and a tiny zero-dependency budget-capped codebase symbol map.
+- Also ships a large Claude Code-only telemetry band/board (`hooks/band/`) and 20+ host rule copies.
+
+Useful lessons:
+- Hardening lifecycle hooks for Windows EOF hangs, BOM prefixes, and concurrent writes prevents silent failures.
+- Canary assertions on load-bearing rule phrases and version alignment catch drift without brittle full-text byte comparison.
+- Temporary constraints/limits stay actionable when paired with explicit revisit triggers.
+- A read-only, budget-capped export map can aid exploration without committing a static `REPO_MAP` to Git.
+
+AIContextKit direction:
+- Adopt the hook hardening, independent repo-level invariant/version tests, optional revisit-trigger convention, and read-only stdout `aicontext map`.
+- Explicitly skip YAGNI coding-persona rules, generic PR review/polling loops, mode-tracking chat hooks, telemetry UI bands/dashboards, and 20+ copied host rule directories.
+
 ## Design Takeaways
 
 AIContextKit should:

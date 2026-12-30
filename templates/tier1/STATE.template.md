@@ -17,3 +17,4 @@
 ## Known Limits & Open Questions
 
 - <Known constraint, unlinked endpoint, or open decision>
+- Optional revisit trigger format: <limit or temporary shortcut> (Revisit trigger: <ceiling or event that prompts revisiting>)

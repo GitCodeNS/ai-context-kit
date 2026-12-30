@@ -19,5 +19,5 @@
 
 ## Known Limits & Open Questions
 
-- `/api/export` and `/api/import` exist on the server but have no UI controls yet.
-- Connector updates currently refresh on a 30s polling interval rather than SSE.
+- `/api/export` and `/api/import` exist on the server but have no UI controls yet. (Revisit trigger: wire UI controls before onboarding external backups.)
+- Connector updates currently refresh on a 30s polling interval rather than SSE. (Revisit trigger: switch to SSE if update latency needs drop below 5s or active probe count exceeds 20.)

@@ -7,6 +7,8 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { runDoctor } from "../lib/doctor.mjs";
 import { runChecks } from "../lib/checks.mjs";
+import { parseArgs } from "../lib/core.mjs";
+import { buildRepoMap, formatRepoMapJson, formatRepoMapText } from "../lib/map.mjs";
 import { inspectPeerRepo, runRadarScan, sanitizeExternalText } from "../lib/radar.mjs";
 
 function write(root, rel, content) {
@@ -154,4 +156,204 @@ test("unified CLI bin/aicontext.mjs prints 0.4.0 version", () => {
   const cliPath = fileURLToPath(new URL("../../../bin/aicontext.mjs", import.meta.url));
   const out = execFileSync(process.execPath, [cliPath, "--version"], { encoding: "utf8" }).trim();
   assert.equal(out, "0.4.0");
+});
+
+test("doctor --changed validates --base against option injection and degrades gracefully outside Git", () => {
+  const root = makeTemp("aick-doc-nongit-");
+  const cliPath = fileURLToPath(new URL("../../../bin/aicontext.mjs", import.meta.url));
+  try {
+    write(root, "AGENTS.md", "# App\n\nAll good.\n");
+    write(root, "ai-context/STATE.md", "# STATE\n\n- Updated: 2026-12-29\n");
+
+    for (const badBase of ["-n", "--output=/tmp/pwn", "HEAD foo", "   ", ""]) {
+      assert.throws(() => parseArgs(["--changed", "--base", badBase]), /--base/);
+      assert.throws(() => runDoctor(root, { changed: true, base: badBase }), /--base/);
+    }
+    assert.throws(() => parseArgs(["--changed", "--base=--exec=evil"]), /--base/);
+    assert.throws(() => parseArgs(["--changed", "--base"]), /--base/);
+    assert.throws(
+      () => execFileSync(process.execPath, [cliPath, "doctor", "--root", root, "--changed", "--base", "--output=/tmp/pwn"], { stdio: "pipe" }),
+      /status 1|Command failed/,
+    );
+
+    const nonGit = runDoctor(root, { changed: true, issueLevel: "error" });
+    assert.equal(nonGit.ok, true);
+    assert.equal(nonGit.changed.enabled, true);
+    assert.equal(nonGit.changed.git_available, false);
+    assert.equal(nonGit.changed.deleted_or_renamed, 0);
+    assert.equal(nonGit.issues.length, 0);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("doctor --changed detects deleted and renamed old paths including spaces without duplicate dead-path-ref", () => {
+  const root = makeTemp("aick-doc-changed-");
+  const git = (args) => execFileSync("git", args, {
+    cwd: root,
+    stdio: "pipe",
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: "Test",
+      GIT_AUTHOR_EMAIL: "test@example.com",
+      GIT_COMMITTER_NAME: "Test",
+      GIT_COMMITTER_EMAIL: "test@example.com",
+    },
+  });
+  try {
+    write(root, "package.json", JSON.stringify({ scripts: { test: "node --test" } }));
+    write(root, "src/old-service.mjs", "export function legacy() { return 1; }\n");
+    write(root, "old-root.mjs", "export const rootOld = true;\n");
+    write(root, "src/space file.mjs", "export const spaced = true;\n");
+    write(root, "src/shared.mjs", "export const rootShared = true;\n");
+    write(root, "packages/web/src/shared.mjs", "export const webShared = true;\n");
+    write(root, "packages/web/src/legacy-widget.tsx", "export function Widget() { return null; }\n");
+    write(root, "AGENTS.md", [
+      "# App",
+      "- Legacy service: `src/old-service.mjs`",
+      "- Root script: `node old-root.mjs`",
+      "- Spaced: `src/space file.mjs`",
+      "- Root shared: `src/shared.mjs`",
+      "- Fenced ignored:",
+      "```text",
+      "`src/old-service.mjs`",
+      "```",
+      "",
+    ].join("\n"));
+    write(root, "packages/web/AGENTS.md", "# Web\n\n- Old widget: `src/legacy-widget.tsx`\n- Local shared still exists: `src/shared.mjs`\n");
+    write(root, "ai-context/STATE.md", "# STATE\n\n- Updated: 2026-12-29\n");
+
+    git(["init"]);
+    git(["add", "."]);
+    git(["commit", "-m", "chore: initial baseline"]);
+
+    // Rename src/old-service.mjs -> src/new-service.mjs, delete old-root.mjs, spaced, root shared & nested file
+    git(["mv", "src/old-service.mjs", "src/new-service.mjs"]);
+    git(["rm", "old-root.mjs"]);
+    git(["rm", "src/space file.mjs"]);
+    git(["rm", "src/shared.mjs"]);
+    git(["rm", "packages/web/src/legacy-widget.tsx"]);
+
+    // Uncommitted working tree diff against HEAD
+    const working = runDoctor(root, { changed: true, issueLevel: "error" });
+    assert.equal(working.ok, false);
+    assert.equal(working.changed.git_available, true);
+    assert.equal(working.changed.deleted_or_renamed, 5);
+    const staleIssues = working.issues.filter((item) => item.code === "stale-changed-ref");
+    assert.ok(staleIssues.some((item) => item.message.includes("src/old-service.mjs") && item.message.includes("renamed to 'src/new-service.mjs'")));
+    assert.ok(staleIssues.some((item) => item.message.includes("old-root.mjs") && item.message.includes("deleted")));
+    assert.ok(staleIssues.some((item) => item.file === "AGENTS.md" && item.message.includes("src/space file.mjs") && item.message.includes("deleted")));
+    assert.ok(staleIssues.some((item) => item.file === "AGENTS.md" && item.message.includes("src/shared.mjs")));
+    assert.ok(staleIssues.some((item) => item.file === "packages/web/AGENTS.md" && item.message.includes("src/legacy-widget.tsx")));
+    // Nested AGENTS.md referencing still-existing local packages/web/src/shared.mjs must NOT false-positive
+    assert.equal(
+      staleIssues.some((item) => item.file === "packages/web/AGENTS.md" && item.message.includes("src/shared.mjs")),
+      false,
+    );
+    // Duplicate dead-path-ref / dead-node-script must not be emitted for the same stale-changed-ref paths
+    assert.equal(working.issues.some((item) => item.code === "dead-path-ref" && item.message.includes("src/old-service.mjs")), false);
+    assert.equal(working.issues.some((item) => item.code === "dead-node-script" && item.message.includes("old-root.mjs")), false);
+
+    // Commit changes and verify explicit --base HEAD~1 also detects them
+    git(["commit", "-m", "refactor: rename and remove old files"]);
+    const vsBase = runDoctor(root, { changed: true, base: "HEAD~1", issueLevel: "error" });
+    assert.equal(vsBase.ok, false);
+    assert.ok(vsBase.issues.some((item) => item.code === "stale-changed-ref" && item.message.includes("src/old-service.mjs")));
+
+    // Invalid base revision inside a Git repo surfaces invalid-changed-base
+    const badRef = runDoctor(root, { changed: true, base: "refs/heads/does-not-exist", issueLevel: "error" });
+    assert.equal(badRef.ok, false);
+    assert.ok(badRef.issues.some((item) => item.code === "invalid-changed-base"));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("aicontext map is strictly read-only stdout, rejects write flags, enforces budgets, and respects symlink boundaries", (t) => {
+  const root = makeTemp("aick-map-");
+  const outside = makeTemp("aick-map-outside-");
+  const cliPath = fileURLToPath(new URL("../../../bin/aicontext.mjs", import.meta.url));
+  const guardPath = fileURLToPath(new URL("../../../adapters/antigravity/ai-context-workflow/scripts/context-guard.mjs", import.meta.url));
+  try {
+    write(root, "src/alpha.mjs", "export function alphaFn() {}\nexport const ALPHA_CONST = 1;\n");
+    write(root, "src/beta.py", "def beta_public():\n    pass\ndef _beta_private():\n    pass\nclass BetaModel:\n    pass\n");
+    write(root, "src/gamma.go", "package main\nfunc GammaExport() {}\nfunc gammaLocal() {}\ntype GammaCfg struct{}\n");
+    write(root, "src/delta.rs", "pub fn delta_fn() {}\nfn private_fn() {}\npub struct DeltaState {}\n");
+    write(root, "src/huge.mjs", `export const BIG = 1;\n${"x".repeat(130 * 1024)}\n`);
+    write(root, "src/app.min.js", "export const minified = 1;\n");
+    write(outside, "secret.mjs", "export function LEAKED_SECRET() {}\n");
+
+    // context-guard must never depend on or invoke map
+    const guardSource = fs.readFileSync(guardPath, "utf8");
+    assert.equal(/lib\/map\.mjs|tools\/context\/map\.mjs|buildRepoMap/.test(guardSource), false);
+
+    // Reject write/apply/output flags explicitly
+    for (const forbidden of ["--write", "--apply", "--output", "-o", "--output=out.txt"]) {
+      assert.throws(
+        () => execFileSync(process.execPath, [cliPath, "map", "--root", root, forbidden], { stdio: "pipe" }),
+        /status 1|Command failed/,
+      );
+    }
+
+    // Attempt symlinked directory/file (skip only assertion if OS blocks links)
+    let linkedCreated = false;
+    try {
+      fs.symlinkSync(outside, path.join(root, "linked-dir"), process.platform === "win32" ? "junction" : "dir");
+      linkedCreated = true;
+    } catch (error) {
+      if (!["EPERM", "EACCES", "ENOSYS"].includes(error.code)) throw error;
+    }
+
+    const beforeFiles = fs.readdirSync(root).sort();
+    const out1 = execFileSync(process.execPath, [cliPath, "map", "--root", root], { encoding: "utf8" });
+    const out2 = execFileSync(process.execPath, [cliPath, "map", "--root", root], { encoding: "utf8" });
+    assert.equal(out1, out2);
+    assert.match(out1, /src\/alpha\.mjs: alphaFn, ALPHA_CONST/);
+    assert.match(out1, /src\/beta\.py: beta_public, BetaModel/);
+    assert.equal(out1.includes("_beta_private"), false);
+    assert.match(out1, /src\/gamma\.go: GammaExport, GammaCfg/);
+    assert.equal(out1.includes("gammaLocal"), false);
+    assert.match(out1, /src\/delta\.rs: delta_fn, DeltaState/);
+    assert.equal(out1.includes("private_fn"), false);
+    assert.equal(out1.includes("app.min.js"), false);
+    assert.match(out1, /oversized file\(s\) skipped/);
+    assert.equal(out1.includes("LEAKED_SECRET"), false);
+    assert.deepEqual(fs.readdirSync(root).sort(), beforeFiles);
+
+    // Strict byte budget in both text and JSON modes
+    const tightData = buildRepoMap(root, { maxBytes: 240, maxFiles: 10 });
+    const tightText = formatRepoMapText(tightData);
+    assert.ok(Buffer.byteLength(tightText.text, "utf8") <= 240);
+    assert.equal(tightText.truncated, true);
+
+    const tinyText = formatRepoMapText(buildRepoMap(root, { maxBytes: 40, maxFiles: 10 }));
+    assert.ok(Buffer.byteLength(tinyText.text, "utf8") <= 40);
+    assert.equal(tinyText.truncated, true);
+
+    const tightJsonData = buildRepoMap(root, { maxBytes: 420, maxFiles: 10 });
+    const tightJsonRaw = formatRepoMapJson(tightJsonData);
+    assert.ok(Buffer.byteLength(tightJsonRaw, "utf8") <= 420);
+    const tightJson = JSON.parse(tightJsonRaw);
+    assert.equal(tightJson.read_only, true);
+    assert.equal(tightJson.truncated, true);
+    assert.ok(tightJson.shown_files < tightJson.total_source_files);
+
+    assert.throws(
+      () => formatRepoMapJson(buildRepoMap(root, { maxBytes: 40, maxFiles: 10 })),
+      /too small for JSON output/,
+    );
+
+    const cappedFiles = buildRepoMap(root, { maxBytes: 8192, maxFiles: 1 });
+    assert.equal(cappedFiles.entries.length, 1);
+    assert.ok(cappedFiles.total_source_files >= 4);
+
+    if (linkedCreated) {
+      assert.throws(() => buildRepoMap(path.join(root, "linked-dir")), /Symbolic link|junction/);
+    } else {
+      assert.ok(true);
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
 });

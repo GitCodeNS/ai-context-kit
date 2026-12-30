@@ -42,6 +42,7 @@ Override defaults optionally via `ai-context/context-guard.json` inside a worksp
 - `AI_CONTEXT_GUARD_WARN_BYTES`, `AI_CONTEXT_GUARD_WARN_STEPS`
 - `AI_CONTEXT_GUARD_HANDOFF_BYTES`, `AI_CONTEXT_GUARD_HANDOFF_STEPS`
 - `AI_CONTEXT_GUARD_DETECT_COMPACTION` (`false`/`0`)
+- `AI_CONTEXT_GUARD_STDIN_TIMEOUT_MS` (positive integer, default `1000` ms; prevents hanging if stdin EOF is swallowed on Windows and should remain below the outer 5-second `hooks.json` timeout)
 
 ## Mode A Semi-Automatic Handoff
 

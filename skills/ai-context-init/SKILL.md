@@ -74,6 +74,7 @@ Only record what **cannot** be queried from live code, manifests, or Git history
 ## Known Limits & Open Questions
 
 - <Environment limit, unfinished link, or pending decision>
+- Optional revisit trigger format: <limit or shortcut> (Revisit trigger: <ceiling or event that prompts revisiting>)
 ```
 
 **Overwrite contract**: replace outdated sections in place and remove resolved temporary items. Never append a dated diary of files modified per session.
@@ -87,6 +88,7 @@ Append only for high-impact architecture, protocol, storage, security, or platfo
 - **Decision**: <one line>
 - **Reason**: <background and motivation>
 - **Constraint**: <boundary or side effect future edits must respect>
+- **Revisit trigger** *(optional)*: <ceiling, metric, or event that warrants revisiting>
 ```
 
 ## 4. Tier 1 → Tier 2 Upgrade Checklist
